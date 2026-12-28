@@ -319,7 +319,10 @@ inline void vmZeroAndPurge(void* p, size_t vmSize, VMTag usage)
 inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
 {
     vmValidatePhysical(p, vmSize);
-#if BOS(DARWIN)
+#if defined(__TediOS__)
+    void* result = mmap(p, vmSize, PROT_NONE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0);
+    RELEASE_BASSERT(result == p);
+#elif BOS(DARWIN)
     SYSCALL(madvise(p, vmSize, MADV_FREE_REUSABLE));
 #elif BOS(FREEBSD)
     SYSCALL(madvise(p, vmSize, MADV_FREE));
@@ -334,7 +337,9 @@ inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
 inline void vmAllocatePhysicalPages(void* p, size_t vmSize)
 {
     vmValidatePhysical(p, vmSize);
-#if BOS(DARWIN)
+#if defined(__TediOS__)
+    SYSCALL(mprotect(p, vmSize, PROT_READ | PROT_WRITE));
+#elif BOS(DARWIN)
     BUNUSED_PARAM(p);
     BUNUSED_PARAM(vmSize);
     // For the Darwin platform, we don't need to call madvise(..., MADV_FREE_REUSE)

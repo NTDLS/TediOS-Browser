@@ -32,7 +32,7 @@
 #elif OS(UNIX) || OS(HAIKU)
 
 #include <pthread.h>
-#if HAVE(PTHREAD_NP_H)
+#if HAVE(PTHREAD_NP_H) || OS(TEDIOS)
 #include <pthread_np.h>
 #endif
 

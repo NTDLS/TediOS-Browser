@@ -95,11 +95,15 @@
 #define SA_RESTART 0
 #endif
 
+#if OS(TEDIOS)
+#include <pthread_np.h>
+#endif
+
 namespace WTF {
 
 Thread::~Thread() = default;
 
-#if !OS(DARWIN)
+#if !OS(DARWIN) && !OS(TEDIOS)
 class Semaphore final {
     WTF_MAKE_NONCOPYABLE(Semaphore);
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Semaphore);
@@ -132,6 +136,7 @@ static LazyNeverDestroyed<Semaphore> globalSemaphoreForSuspendResume;
 
 static std::atomic<Thread*> targetThread { nullptr };
 
+#if !OS(TEDIOS)
 void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
 {
     // Touching a global variable atomic types from signal handlers is allowed.
@@ -190,6 +195,7 @@ void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
     globalSemaphoreForSuspendResume->post();
 }
 
+#endif // !OS(TEDIOS)
 #endif // !OS(DARWIN)
 
 void Thread::initializePlatformThreading()
@@ -206,7 +212,7 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
     }
     g_wtfConfig.isThreadSuspendResumeSignalConfigured = true;
 
-#if !OS(DARWIN)
+#if !OS(DARWIN) && !OS(TEDIOS)
     globalSemaphoreForSuspendResume.construct(0);
 
     // Signal handlers are process global configuration.
@@ -580,6 +586,12 @@ auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspe
     if (result != KERN_SUCCESS)
         return makeUnexpected(result);
     return { };
+#elif OS(TEDIOS)
+    int result = pthread_suspend_np(m_handle);
+    if (result)
+        return makeUnexpected(result);
+    ++m_suspendCount;
+    return { };
 #else
     if (!m_suspendCount) {
         targetThread.store(this);
@@ -606,6 +618,9 @@ void Thread::resume(const ThreadSuspendLocker&)
 {
 #if OS(DARWIN)
     thread_resume(m_platformThread);
+#elif OS(TEDIOS)
+    pthread_resume_np(m_handle);
+    --m_suspendCount;
 #else
     if (m_suspendCount == 1) {
         // When allowing sigThreadSuspendResume interrupt in the signal handler by sigsuspend and SigThreadSuspendResume is actually issued,
@@ -669,6 +684,13 @@ size_t Thread::getRegisters(const ThreadSuspendLocker&, PlatformRegisters& regis
         CRASH_WITH_INFO(result, KERN_SUCCESS);
     }
     return metadata.userCount * sizeof(uintptr_t);
+#elif OS(TEDIOS)
+    static_assert(sizeof(PlatformRegisters) == sizeof(struct pthread_registers_np));
+    int result = pthread_getregisters_np(m_handle, std::bit_cast<struct pthread_registers_np*>(&registers));
+    RELEASE_ASSERT(!result);
+    // A function that calls no other can keep values in the 128 bytes below the stack pointer, so the stack starts there.
+    registers.general[7] -= 128;
+    return sizeof(PlatformRegisters);
 #else
     ASSERT_WITH_MESSAGE(m_suspendCount, "We can get registers only if the thread is suspended.");
     ASSERT(m_platformRegisters);

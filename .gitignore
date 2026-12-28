@@ -41,3 +41,6 @@ Emulators/VirtualBox/*
 *.vduser
 
 /FileSystem/Development/
+
+# Copied there by the build, from Source/Common/ICU/Original.
+/FileSystem/System/Icu/

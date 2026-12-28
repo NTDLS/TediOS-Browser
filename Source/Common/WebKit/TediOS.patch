@@ -1,0 +1,436 @@
+diff --git a/Source/JavaScriptCore/heap/BlockDirectory.cpp b/Source/JavaScriptCore/heap/BlockDirectory.cpp
+index c069adcb..7ffcb040 100644
+--- a/Source/JavaScriptCore/heap/BlockDirectory.cpp
++++ b/Source/JavaScriptCore/heap/BlockDirectory.cpp
+@@ -69,7 +69,7 @@ void BlockDirectory::updatePercentageOfPagedOutPages(SimpleStats& stats)
+     // FIXME: We should figure out a solution for Windows and PlayStation.
+     // QNX doesn't have mincore(), though the information can be had. But since all mapped
+     // pages are resident, does it matter?
+-#if OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(QNX) && !OS(HAIKU)
++#if OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(QNX) && !OS(HAIKU) && !OS(TEDIOS)
+     size_t pageSize = WTF::pageSize();
+     ASSERT(!(MarkedBlock::blockSize % pageSize));
+     auto numberOfPagesInMarkedBlock = MarkedBlock::blockSize / pageSize;
+diff --git a/Source/JavaScriptCore/jsc.cpp b/Source/JavaScriptCore/jsc.cpp
+index cf786489..a268bc7b 100644
+--- a/Source/JavaScriptCore/jsc.cpp
++++ b/Source/JavaScriptCore/jsc.cpp
+@@ -1063,6 +1063,9 @@ static URL currentWorkingDirectory()
+     if (!getcwd(buffer.mutableSpan().data(), PATH_MAX))
+         return { };
+     String directoryString = String::fromUTF8(buffer.span().data());
++#if OS(TEDIOS)
++    directoryString = makeStringByReplacingAll(directoryString, '\\', '/');
++#endif
+ #endif
+     if (directoryString.isEmpty())
+         return { };
+@@ -1082,6 +1085,11 @@ static bool NODELETE isAbsolutePath(StringView path)
+ #if OS(WINDOWS)
+     // Just look for local drives like C:\.
+     return path.length() > 2 && isASCIIAlpha(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
++#elif OS(TEDIOS)
++    // Drive letters, and both slashes.
++    if (path.length() > 1 && isASCIIAlpha(path[0]) && path[1] == ':')
++        return true;
++    return path.startsWith('/') || path.startsWith('\\');
+ #else
+     return path.startsWith('/');
+ #endif
+@@ -1089,7 +1097,7 @@ static bool NODELETE isAbsolutePath(StringView path)
+ 
+ static bool isDottedRelativePath(StringView path)
+ {
+-#if OS(WINDOWS)
++#if OS(WINDOWS) || OS(TEDIOS)
+     auto length = path.length();
+     if (length < 2 || path[0] != '.')
+         return false;
+diff --git a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp
+index 26e825ac..45617cbc 100644
+--- a/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp
++++ b/Source/JavaScriptCore/runtime/JSCBytecodeCacheVersion.cpp
+@@ -31,7 +31,7 @@
+ #include <wtf/NeverDestroyed.h>
+ #include <wtf/text/SuperFastHash.h>
+ 
+-#if OS(UNIX)
++#if OS(UNIX) && !OS(TEDIOS)
+ #include <dlfcn.h>
+ #if OS(DARWIN)
+ #include <mach-o/dyld.h>
+@@ -68,7 +68,7 @@ uint32_t computeJSCBytecodeCacheVersion()
+         }
+         cacheVersion.construct(0);
+         dataLogLnIf(JSCBytecodeCacheVersionInternal::verbose, "Failed to get UUID for JavaScriptCore framework");
+-#elif OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(HAIKU) && !OS(QNX)
++#elif OS(UNIX) && !PLATFORM(PLAYSTATION) && !OS(HAIKU) && !OS(QNX) && !OS(TEDIOS)
+         auto result = ([&] -> std::optional<uint32_t> {
+             Dl_info info { };
+             if (!dladdr(jsFunctionAddr, &info))
+diff --git a/Source/JavaScriptCore/runtime/MachineContext.h b/Source/JavaScriptCore/runtime/MachineContext.h
+index 2ac8b24f..1724a339 100644
+--- a/Source/JavaScriptCore/runtime/MachineContext.h
++++ b/Source/JavaScriptCore/runtime/MachineContext.h
+@@ -138,7 +138,11 @@ inline T stackPointer(const PlatformRegisters& regs)
+ template<typename T>
+ inline T stackPointer(const PlatformRegisters& regs)
+ {
++#if OS(TEDIOS)
++    return std::bit_cast<T>(reinterpret_cast<void*>(regs.general[7])); // rsp
++#else
+     return std::bit_cast<T>(regs.stackPointer);
++#endif
+ }
+ #endif // OS(WINDOWS) || HAVE(MACHINE_CONTEXT)
+ 
+diff --git a/Source/WTF/wtf/FastMalloc.cpp b/Source/WTF/wtf/FastMalloc.cpp
+index 7dea132d..2134be24 100644
+--- a/Source/WTF/wtf/FastMalloc.cpp
++++ b/Source/WTF/wtf/FastMalloc.cpp
+@@ -615,6 +615,8 @@ FastMallocStatistics fastMallocStatistics()
+     area_info info;
+     while (get_next_area_info(B_CURRENT_TEAM, &cookie, &info) == B_OK)
+         statistics.committedVMBytes += info.ram_size;
++#elif OS(TEDIOS)
++    statistics.committedVMBytes = 0; // Not known.
+ #elif HAVE(RESOURCE_H)
+     struct rusage resourceUsage;
+     getrusage(RUSAGE_SELF, &resourceUsage);
+diff --git a/Source/WTF/wtf/NumberOfCores.cpp b/Source/WTF/wtf/NumberOfCores.cpp
+index 74e17da4..b4f4f04c 100644
+--- a/Source/WTF/wtf/NumberOfCores.cpp
++++ b/Source/WTF/wtf/NumberOfCores.cpp
+@@ -33,7 +33,7 @@
+ 
+ #if OS(DARWIN)
+ #include <sys/sysctl.h>
+-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
++#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU) || OS(TEDIOS)
+ #include <unistd.h>
+ #elif OS(QNX)
+ #include <sys/syspage.h>
+@@ -75,7 +75,7 @@ int numberOfProcessorCores()
+     int sysctlResult = sysctl(name.data(), name.size(), &result, &length, 0, 0);
+ 
+     s_numberOfCores = sysctlResult < 0 ? defaultIfUnavailable : result;
+-#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU)
++#elif OS(LINUX) || OS(AIX) || OS(OPENBSD) || OS(NETBSD) || OS(FREEBSD) || OS(HAIKU) || OS(TEDIOS)
+     long sysconfResult = sysconf(_SC_NPROCESSORS_ONLN);
+ 
+     s_numberOfCores = sysconfResult < 0 ? defaultIfUnavailable : static_cast<int>(sysconfResult);
+diff --git a/Source/WTF/wtf/PlatformOS.h b/Source/WTF/wtf/PlatformOS.h
+index e3184e90..27ddd113 100644
+--- a/Source/WTF/wtf/PlatformOS.h
++++ b/Source/WTF/wtf/PlatformOS.h
+@@ -132,6 +132,11 @@
+ #endif
+ 
+ 
++/* OS(TEDIOS) - TediOS, with the C library Newlib */
++#if defined(__TediOS__)
++#define WTF_OS_TEDIOS 1
++#endif
++
+ /* OS(UNIX) - Any Unix-like system */
+ #if    OS(AIX)              \
+     || OS(DARWIN)           \
+@@ -143,6 +148,7 @@
+     || OS(NETBSD)           \
+     || OS(OPENBSD)          \
+     || defined(unix)        \
++    || defined(__TediOS__)  \
+     || defined(__unix)      \
+     || defined(__unix__)
+ #define WTF_OS_UNIX 1
+diff --git a/Source/WTF/wtf/PlatformRegisters.h b/Source/WTF/wtf/PlatformRegisters.h
+index 37efb86d..70acf1c7 100644
+--- a/Source/WTF/wtf/PlatformRegisters.h
++++ b/Source/WTF/wtf/PlatformRegisters.h
+@@ -39,7 +39,7 @@
+ typedef ucontext_t mcontext_t;
+ #elif OS(QNX)
+ #include <ucontext.h>
+-#else
++#elif !OS(TEDIOS)
+ #include <sys/ucontext.h>
+ #endif
+ 
+@@ -72,6 +72,14 @@ inline PlatformRegisters& registersFromUContext(ucontext_t* ucontext)
+ 
+ using PlatformRegisters = CONTEXT;
+ 
++#elif OS(TEDIOS)
++
++// What GetThreadRegisters() of TediOS gives, in its order: rax, rdx, rcx, rbx, rsi, rdi, rbp, rsp, r8 to r15, and rip.
++struct PlatformRegisters {
++    uint64_t general[16];
++    uint64_t instructionPointer;
++};
++
+ #elif HAVE(MACHINE_CONTEXT)
+ 
+ struct PlatformRegisters {
+diff --git a/Source/WTF/wtf/RandomDevice.cpp b/Source/WTF/wtf/RandomDevice.cpp
+index 95921fd3..a6d688e0 100644
+--- a/Source/WTF/wtf/RandomDevice.cpp
++++ b/Source/WTF/wtf/RandomDevice.cpp
+@@ -51,7 +51,7 @@
+ 
+ namespace WTF {
+ 
+-#if !OS(DARWIN) && !OS(FUCHSIA) && OS(UNIX)
++#if !OS(DARWIN) && !OS(FUCHSIA) && OS(UNIX) && !OS(TEDIOS)
+ NEVER_INLINE NO_RETURN_DUE_TO_CRASH static void crashUnableToOpenURandom()
+ {
+     CRASH();
+@@ -63,7 +63,7 @@ NEVER_INLINE NO_RETURN_DUE_TO_CRASH static void crashUnableToReadFromURandom()
+ }
+ #endif
+ 
+-#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS)
++#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TEDIOS)
+ RandomDevice::RandomDevice()
+ {
+     int ret = 0;
+@@ -76,13 +76,19 @@ RandomDevice::RandomDevice()
+ }
+ #endif
+ 
+-#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS)
++#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TEDIOS)
+ RandomDevice::~RandomDevice()
+ {
+     close(m_fd);
+ }
+ #endif
+ 
++#if OS(TEDIOS)
++// Nothing to open.
++RandomDevice::RandomDevice() = default;
++RandomDevice::~RandomDevice() = default;
++#endif
++
+ // FIXME: Make this call fast by creating the pool in RandomDevice.
+ // https://bugs.webkit.org/show_bug.cgi?id=170190
+ void RandomDevice::cryptographicallyRandomValues(std::span<uint8_t> buffer)
+@@ -91,6 +97,12 @@ void RandomDevice::cryptographicallyRandomValues(std::span<uint8_t> buffer)
+     RELEASE_ASSERT(!CCRandomGenerateBytes(buffer.data(), buffer.size()));
+ #elif OS(FUCHSIA)
+     zx_cprng_draw(buffer.data(), buffer.size());
++#elif OS(TEDIOS)
++    // TediOS has no /dev/urandom, getentropy() gives at most 256 bytes at once.
++    for (size_t done = 0; done < buffer.size(); done += 256) {
++        auto part = buffer.subspan(done, std::min<size_t>(256, buffer.size() - done));
++        RELEASE_ASSERT(!getentropy(part.data(), part.size()));
++    }
+ #elif OS(UNIX)
+     ssize_t amountRead = 0;
+     while (static_cast<size_t>(amountRead) < buffer.size()) {
+diff --git a/Source/WTF/wtf/StackBounds.cpp b/Source/WTF/wtf/StackBounds.cpp
+index d928bed8..aa2ae3fb 100644
+--- a/Source/WTF/wtf/StackBounds.cpp
++++ b/Source/WTF/wtf/StackBounds.cpp
+@@ -32,7 +32,7 @@
+ #elif OS(UNIX) || OS(HAIKU)
+ 
+ #include <pthread.h>
+-#if HAVE(PTHREAD_NP_H)
++#if HAVE(PTHREAD_NP_H) || OS(TEDIOS)
+ #include <pthread_np.h>
+ #endif
+ 
+diff --git a/Source/WTF/wtf/URL.cpp b/Source/WTF/wtf/URL.cpp
+index 73ed675d..dc54aee1 100644
+--- a/Source/WTF/wtf/URL.cpp
++++ b/Source/WTF/wtf/URL.cpp
+@@ -300,6 +300,10 @@ String URL::fileSystemPath() const
+ #if PLATFORM(WIN)
+     if (result.startsWith('/'))
+         result = result.substring(1);
++#elif OS(TEDIOS)
++    // "/c:/..." is "c:/...".
++    if (result.length() > 2 && result[0] == '/' && result[2] == ':')
++        result = result.substring(1);
+ #endif
+     return result;
+ }
+@@ -1135,6 +1139,10 @@ URL URL::fakeURLWithRelativePart(StringView relativePart)
+ 
+ URL URL::fileURLWithFileSystemPath(StringView path)
+ {
++#if OS(TEDIOS)
++    auto converted = makeStringByReplacingAll(path.toString(), '\\', '/');
++    path = converted;
++#endif
+     return URL(makeString(
+         "file://"_s,
+         path.startsWith('/') ? ""_s : "/"_s,
+diff --git a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
+index 393310d0..9c11a39b 100644
+--- a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
++++ b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
+@@ -33,8 +33,12 @@ namespace WTF {
+ 
+ size_t memoryFootprint()
+ {
++#if OS(TEDIOS)
++    return 0; // Not known: nothing is done under memory pressure.
++#else
+     auto memoryUse = memoryStatus();
+     return memoryUse.memoryFootprint;
++#endif
+ }
+ 
+ } // namespace WTF
+diff --git a/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp b/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
+index ca44751e..d3106f0c 100644
+--- a/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
++++ b/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
+@@ -139,6 +139,11 @@ void* OSAllocator::tryReserveUncommitted(size_t bytes, Usage usage, void* addres
+     void* result = tryReserveAndCommitImpl(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd, /* uncommitted */ true);
+     if (result)
+         while (madvise(result, bytes, MADV_DONTNEED) == -1 && errno == EAGAIN) { }
++#elif OS(TEDIOS)
++    // Only reserved: commit() makes the memory usable.
++    void* result = tryReserveAndCommit(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd);
++    if (result)
++        decommit(result, bytes);
+ #else // not OS(LINUX) || OS(HAIKU)
+     void* result = tryReserveAndCommit(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd);
+ #if HAVE(MADV_FREE_REUSE)
+@@ -241,7 +246,10 @@ void* OSAllocator::reserveAndCommit(size_t bytes, Usage usage, void* address, bo
+ 
+ void OSAllocator::commit(void* address, size_t bytes, bool writable, bool executable)
+ {
+-#if OS(LINUX) || OS(HAIKU) || OS(QNX)
++#if OS(TEDIOS)
++    UNUSED_PARAM(executable);
++    protect(address, bytes, true, writable);
++#elif OS(LINUX) || OS(HAIKU) || OS(QNX)
+     UNUSED_PARAM(writable);
+     UNUSED_PARAM(executable);
+     while (madvise(address, bytes, MADV_WILLNEED) == -1 && errno == EAGAIN) { }
+@@ -260,7 +268,11 @@ void OSAllocator::commit(void* address, size_t bytes, bool writable, bool execut
+ 
+ void OSAllocator::decommit(void* address, size_t bytes)
+ {
+-#if OS(LINUX) || OS(HAIKU)
++#if OS(TEDIOS)
++    // Mapping over it gives the pages back. What is at these addresses can not be used until commit().
++    void* result = mmap(address, bytes, PROT_NONE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0);
++    RELEASE_ASSERT(result == address);
++#elif OS(LINUX) || OS(HAIKU)
+     while (madvise(address, bytes, MADV_DONTNEED) == -1 && errno == EAGAIN) { }
+ #elif HAVE(MADV_FREE_REUSE)
+     while (madvise(address, bytes, MADV_FREE_REUSABLE) == -1 && errno == EAGAIN) { }
+diff --git a/Source/WTF/wtf/posix/ThreadingPOSIX.cpp b/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
+index a64641f8..881c5717 100644
+--- a/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
++++ b/Source/WTF/wtf/posix/ThreadingPOSIX.cpp
+@@ -95,11 +95,15 @@
+ #define SA_RESTART 0
+ #endif
+ 
++#if OS(TEDIOS)
++#include <pthread_np.h>
++#endif
++
+ namespace WTF {
+ 
+ Thread::~Thread() = default;
+ 
+-#if !OS(DARWIN)
++#if !OS(DARWIN) && !OS(TEDIOS)
+ class Semaphore final {
+     WTF_MAKE_NONCOPYABLE(Semaphore);
+     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Semaphore);
+@@ -132,6 +136,7 @@ static LazyNeverDestroyed<Semaphore> globalSemaphoreForSuspendResume;
+ 
+ static std::atomic<Thread*> targetThread { nullptr };
+ 
++#if !OS(TEDIOS)
+ void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
+ {
+     // Touching a global variable atomic types from signal handlers is allowed.
+@@ -190,6 +195,7 @@ void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
+     globalSemaphoreForSuspendResume->post();
+ }
+ 
++#endif // !OS(TEDIOS)
+ #endif // !OS(DARWIN)
+ 
+ void Thread::initializePlatformThreading()
+@@ -206,7 +212,7 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
+     }
+     g_wtfConfig.isThreadSuspendResumeSignalConfigured = true;
+ 
+-#if !OS(DARWIN)
++#if !OS(DARWIN) && !OS(TEDIOS)
+     globalSemaphoreForSuspendResume.construct(0);
+ 
+     // Signal handlers are process global configuration.
+@@ -580,6 +586,12 @@ auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspe
+     if (result != KERN_SUCCESS)
+         return makeUnexpected(result);
+     return { };
++#elif OS(TEDIOS)
++    int result = pthread_suspend_np(m_handle);
++    if (result)
++        return makeUnexpected(result);
++    ++m_suspendCount;
++    return { };
+ #else
+     if (!m_suspendCount) {
+         targetThread.store(this);
+@@ -606,6 +618,9 @@ void Thread::resume(const ThreadSuspendLocker&)
+ {
+ #if OS(DARWIN)
+     thread_resume(m_platformThread);
++#elif OS(TEDIOS)
++    pthread_resume_np(m_handle);
++    --m_suspendCount;
+ #else
+     if (m_suspendCount == 1) {
+         // When allowing sigThreadSuspendResume interrupt in the signal handler by sigsuspend and SigThreadSuspendResume is actually issued,
+@@ -669,6 +684,13 @@ size_t Thread::getRegisters(const ThreadSuspendLocker&, PlatformRegisters& regis
+         CRASH_WITH_INFO(result, KERN_SUCCESS);
+     }
+     return metadata.userCount * sizeof(uintptr_t);
++#elif OS(TEDIOS)
++    static_assert(sizeof(PlatformRegisters) == sizeof(struct pthread_registers_np));
++    int result = pthread_getregisters_np(m_handle, std::bit_cast<struct pthread_registers_np*>(&registers));
++    RELEASE_ASSERT(!result);
++    // A function that calls no other can keep values in the 128 bytes below the stack pointer, so the stack starts there.
++    registers.general[7] -= 128;
++    return sizeof(PlatformRegisters);
+ #else
+     ASSERT_WITH_MESSAGE(m_suspendCount, "We can get registers only if the thread is suspended.");
+     ASSERT(m_platformRegisters);
+diff --git a/Source/bmalloc/bmalloc/VMAllocate.h b/Source/bmalloc/bmalloc/VMAllocate.h
+index 036636ce..e5a5c3ee 100644
+--- a/Source/bmalloc/bmalloc/VMAllocate.h
++++ b/Source/bmalloc/bmalloc/VMAllocate.h
+@@ -319,7 +319,10 @@ inline void vmZeroAndPurge(void* p, size_t vmSize, VMTag usage)
+ inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
+ {
+     vmValidatePhysical(p, vmSize);
+-#if BOS(DARWIN)
++#if defined(__TediOS__)
++    void* result = mmap(p, vmSize, PROT_NONE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0);
++    RELEASE_BASSERT(result == p);
++#elif BOS(DARWIN)
+     SYSCALL(madvise(p, vmSize, MADV_FREE_REUSABLE));
+ #elif BOS(FREEBSD)
+     SYSCALL(madvise(p, vmSize, MADV_FREE));
+@@ -334,7 +337,9 @@ inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
+ inline void vmAllocatePhysicalPages(void* p, size_t vmSize)
+ {
+     vmValidatePhysical(p, vmSize);
+-#if BOS(DARWIN)
++#if defined(__TediOS__)
++    SYSCALL(mprotect(p, vmSize, PROT_READ | PROT_WRITE));
++#elif BOS(DARWIN)
+     BUNUSED_PARAM(p);
+     BUNUSED_PARAM(vmSize);
+     // For the Darwin platform, we don't need to call madvise(..., MADV_FREE_REUSE)

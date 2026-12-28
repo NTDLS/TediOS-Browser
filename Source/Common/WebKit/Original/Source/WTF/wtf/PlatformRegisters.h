@@ -39,7 +39,7 @@
 typedef ucontext_t mcontext_t;
 #elif OS(QNX)
 #include <ucontext.h>
-#else
+#elif !OS(TEDIOS)
 #include <sys/ucontext.h>
 #endif
 
@@ -71,6 +71,14 @@ inline PlatformRegisters& registersFromUContext(ucontext_t* ucontext)
 #elif OS(WINDOWS)
 
 using PlatformRegisters = CONTEXT;
+
+#elif OS(TEDIOS)
+
+// What GetThreadRegisters() of TediOS gives, in its order: rax, rdx, rcx, rbx, rsi, rdi, rbp, rsp, r8 to r15, and rip.
+struct PlatformRegisters {
+    uint64_t general[16];
+    uint64_t instructionPointer;
+};
 
 #elif HAVE(MACHINE_CONTEXT)
 

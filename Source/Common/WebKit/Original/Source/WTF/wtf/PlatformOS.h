@@ -132,6 +132,11 @@
 #endif
 
 
+/* OS(TEDIOS) - TediOS, with the C library Newlib */
+#if defined(__TediOS__)
+#define WTF_OS_TEDIOS 1
+#endif
+
 /* OS(UNIX) - Any Unix-like system */
 #if    OS(AIX)              \
     || OS(DARWIN)           \
@@ -143,6 +148,7 @@
     || OS(NETBSD)           \
     || OS(OPENBSD)          \
     || defined(unix)        \
+    || defined(__TediOS__)  \
     || defined(__unix)      \
     || defined(__unix__)
 #define WTF_OS_UNIX 1

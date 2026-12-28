@@ -1,0 +1,5 @@
+# jsc, the shell of JavaScriptCore: it runs JavaScript in a console. See SourcesFile.h of ApplicationBuilder for what can be here.
+link-option --gc-sections
+link-option -s
+
+source ..\..\Common\WebKit\Original\Source\JavaScriptCore\jsc.cpp -DBUILDING_jsc

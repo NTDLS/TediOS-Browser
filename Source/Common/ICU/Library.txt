@@ -1,0 +1,27 @@
+# ICU: Unicode, time zones and the formats of languages. For WebKit. See README.txt, and SourcesFile.h of ApplicationBuilder for what can be here.
+separate
+archive
+uses LibStdCxx
+uses Newlib
+
+# The data of the languages, which ICU reads from System\Icu of the disk that TediOS started from.
+copy Original\data\in\icudt79l.dat System\Icu
+
+user-include Original\common
+user-include Original\i18n
+user-option -DU_STATIC_IMPLEMENTATION
+
+define U_ENABLE_DYLOAD=0
+define U_HAVE_TZSET=1
+option -O3
+option -w
+option -ffunction-sections
+option -fdata-sections
+option -Wa,-mrelax-relocations=no
+cpp-option -std=gnu++17
+cpp-option -fno-exceptions
+cpp-option -frtti
+
+sources Original\common -DU_COMMON_IMPLEMENTATION
+sources Original\i18n -DU_I18N_IMPLEMENTATION
+sources Original\stubdata -DU_COMMON_IMPLEMENTATION

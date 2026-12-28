@@ -1,10 +1,10 @@
 # TediOS: Browser
 
-The web browser of TediOS.
+The web browser of TediOS, and the parts of WebKit that its next one is made of: ICU, JavaScriptCore and its shell `jsc`.
 
 This needs the repository `TediOS-System` next to it, or wherever the environment variable `TEDIOS_SYSTEM` says.
 
-- `Build.bat` builds what is in here. The results go to `FileSystem`.
+- `Build.bat` builds what is in here. The results go to `FileSystem`. ICU and WebKit take several minutes the first time.
 - `BuildEverything.bat` in `TediOS-System` builds all repositories, and makes the images.
 
 The documentation is in `FileSystem\Documentation`, and in that of `TediOS-System`: see `Guide\Building.md` there.

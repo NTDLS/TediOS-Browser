@@ -300,6 +300,10 @@ String URL::fileSystemPath() const
 #if PLATFORM(WIN)
     if (result.startsWith('/'))
         result = result.substring(1);
+#elif OS(TEDIOS)
+    // "/c:/..." is "c:/...".
+    if (result.length() > 2 && result[0] == '/' && result[2] == ':')
+        result = result.substring(1);
 #endif
     return result;
 }
@@ -1135,6 +1139,10 @@ URL URL::fakeURLWithRelativePart(StringView relativePart)
 
 URL URL::fileURLWithFileSystemPath(StringView path)
 {
+#if OS(TEDIOS)
+    auto converted = makeStringByReplacingAll(path.toString(), '\\', '/');
+    path = converted;
+#endif
     return URL(makeString(
         "file://"_s,
         path.startsWith('/') ? ""_s : "/"_s,

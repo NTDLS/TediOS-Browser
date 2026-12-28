@@ -1439,6 +1439,11 @@ static BOOL U_CALLCONV getIcuDataDirectoryUnderWindowsDirectory(char* directoryB
 }
 #endif
 
+#if defined(__TediOS__)
+//Of TEDIOS.BXL, API/FileSystem.h would bring headers that hide those of the C library.
+namespace FileSystem { char GetBootDisk(void); }
+#endif
+
 static void U_CALLCONV dataDirectoryInitFn() {
     /* If we already have the directory, then return immediately. Will happen if user called
      * u_setDataDirectory().
@@ -1468,6 +1473,15 @@ static void U_CALLCONV dataDirectoryInitFn() {
         path=getenv("ICU_DATA");
 #     endif
 #   endif
+
+#if defined(__TediOS__)
+    // The data is on the disk that TediOS started from.
+    char tediosPath[] = "?:\\System\\Icu";
+    if(path==nullptr || *path==0) {
+        tediosPath[0] = FileSystem::GetBootDisk();
+        path = tediosPath[0] ? tediosPath : tediosPath + 2;
+    }
+#endif
 
     /* ICU_DATA_DIR may be set as a compile option.
      * U_ICU_DATA_DEFAULT_DIR is provided and is set by ICU at compile time
