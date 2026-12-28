@@ -25,6 +25,7 @@ define SK_CODEC_DECODES_PNG
 define SK_CODEC_DECODES_JPEG
 define SK_CODEC_ENCODES_PNG
 define SK_GAMMA_APPLY_TO_A8
+define SK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION
 define SK_BUILD_FOR_UNIX
 define SK_RELEASE
 define SK_R32_SHIFT=16
@@ -567,8 +568,8 @@ source Original\src\sfnt\SkOTTable_name.cpp
 source Original\src\sfnt\SkOTUtils.cpp
 source Original\modules\skcms\skcms.cc
 source Original\modules\skcms\src\skcms_TransformBaseline.cc
-source Original\modules\skcms\src\skcms_TransformHsw.cc
-source Original\modules\skcms\src\skcms_TransformSkx.cc
+source Original\modules\skcms\src\skcms_TransformHsw.cc -mavx2 -mf16c
+source Original\modules\skcms\src\skcms_TransformSkx.cc -mavx512f -mavx512dq -mavx512cd -mavx512bw -mavx512vl -mf16c
 source Original\src\encode\SkEncoder.cpp
 source Original\src\encode\SkICC.cpp
 source Original\src\encode\SkJPEGWriteUtility.cpp
@@ -583,3 +584,4 @@ source Original\src\ports\SkTypeface_proxy.cpp
 source Original\src\ports\SkLog_stdio.cpp
 source Original\src\ports\SkFontMgr_custom.cpp
 source Original\src\ports\SkFontMgr_custom_directory.cpp
+source Original\src\utils\SkOSPath.cpp
