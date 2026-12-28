@@ -3,6 +3,7 @@
 #define _GRAPHICSTEST_SCENE_CPP_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -193,6 +194,17 @@ static int Difference(const SkBitmap &First, const SkBitmap &Second)
 	return iMost;
 }
 
+//A short number for what is in a block of memory.
+static unsigned int HashOf(const void *pData, size_t uBytes)
+{
+	unsigned int uHash = 2166136261u;
+	for(size_t uByte = 0; uByte < uBytes; uByte++)
+	{
+		uHash = (uHash ^ ((const uint8_t *)pData)[uByte]) * 16777619u;
+	}
+	return uHash;
+}
+
 //Writes the tile as PNG, JPEG and WebP and reads them again. pRead: what came back, if it is not NULL.
 static void Pictures(const SkBitmap &Tile, SkBitmap *pRead, bool bCheck)
 {
@@ -201,9 +213,26 @@ static void Pictures(const SkBitmap &Tile, SkBitmap *pRead, bool bCheck)
 	const bool bPng = SkPngEncoder::Encode(&Png, Tile.pixmap(), {});
 	SkJpegEncoder::Options Best;
 	Best.fQuality = 95;
+	Best.fDownsample = SkJpegEncoder::Downsample::k444; //The colors in full, for the sharp edge of the circle.
 	const bool bJpeg = SkJpegEncoder::Encode(&Jpeg, Tile.pixmap(), Best);
 	const bool bFromPng = bPng && Decode(SkPngDecoder::Decode(Png.detachAsData(), nullptr), &FromPng);
-	const bool bFromJpeg = bJpeg && Decode(SkJpegDecoder::Decode(Jpeg.detachAsData(), nullptr), &FromJpeg);
+	sk_sp<SkData> pJpeg = Jpeg.detachAsData();
+	const bool bFromJpeg = bJpeg && Decode(SkJpegDecoder::Decode(pJpeg, nullptr), &FromJpeg);
+	if(bCheck && bFromJpeg) //The same with and without SIMD, see -nosimd.
+	{
+		printf("JPEG: %zu bytes, %08X, read %08X, at most %d off\n", pJpeg->size(), HashOf(pJpeg->data(), pJpeg->size()),
+			HashOf(FromJpeg.getPixels(), FromJpeg.computeByteSize()), Difference(Tile, FromJpeg));
+		const auto Start = std::chrono::steady_clock::now();
+		for(int iTime = 0; iTime < 500; iTime++)
+		{
+			SkNullWStream Nowhere;
+			SkBitmap Read;
+			(void)SkJpegEncoder::Encode(&Nowhere, Tile.pixmap(), Best);
+			(void)Decode(SkJpegDecoder::Decode(pJpeg, nullptr), &Read);
+		}
+		printf("500 JPEG pictures written and read in %d ms\n",
+			(int)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - Start).count());
+	}
 
 	uint8_t *pWebp = NULL;
 	const size_t uWebp = WebPEncodeLosslessBGRA((const uint8_t *)Tile.getPixels(), TILE, TILE, (int)Tile.rowBytes(), &pWebp);

@@ -1,0 +1,10 @@
+# Shows what the graphics libraries of the WebKit port draw. See SourcesFile.h of ApplicationBuilder.
+link-option --gc-sections
+link-option -s
+
+# Like the libraries of TediOS that it uses.
+cpp-option -fno-rtti
+cpp-option -std=c++23
+option -fno-exceptions
+
+source ..\GraphicsTest\Source\Scene.cpp
