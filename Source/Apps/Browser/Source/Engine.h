@@ -92,7 +92,7 @@ namespace Engine {
 
 	//What happened since the last time. False if nothing of it did.
 	bool TakeVisit(char *sUrl, unsigned uUrlSize, char *sTitle, unsigned uTitleSize);	//A page has been loaded.
-	bool TakeAbout(char *sUrl, unsigned uSize);			//A link to an about: page, which the browser makes.
+	bool TakeAbout(char *sUrl, unsigned uSize);			//A link to a page that the browser makes, like browser:history.
 	bool TakeMessage(char *sOut, unsigned uSize);		//Something to tell the user.
 
 	bool TakeRequest(REQUEST *pOut);

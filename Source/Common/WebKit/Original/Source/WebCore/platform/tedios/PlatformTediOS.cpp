@@ -13,20 +13,29 @@
 #include "Editor.h"
 #include "FloatRect.h"
 #include "FrameDestructionObserverInlines.h"
+#include "GraphicsContext.h"
+#include "GraphicsContextStateSaver.h"
 #include "HostWindow.h"
 #include "LocalFrameInlines.h"
 #include "MIMETypeRegistry.h"
 #include "NetworkStateNotifier.h"
 #include "NodeDocument.h"
 #include "NotImplemented.h"
+#include "PaintInfo.h"
 #include "Pasteboard.h"
+#include "Path.h"
 #include "PlatformScreen.h"
+#include "RenderObjectInlines.h"
+#include "RenderProgress.h"
 #include "RenderTheme.h"
 #include "ScrollView.h"
 #include "Scrollbar.h"
 #include "ScrollbarThemeComposite.h"
 #include "Settings.h"
 #include "SimpleRange.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include "StylePadding.h"
 #include "SystemFontDatabase.h"
 #include "Theme.h"
 #include "UserAgent.h"
@@ -165,9 +174,178 @@ Theme& Theme::singleton()
     return theme;
 }
 
+//The form controls of pages. Those that are not here, like buttons and text fields, are drawn by the style sheet.
 class RenderThemeTediOS final : public RenderTheme {
 public:
     friend NeverDestroyed<RenderThemeTediOS>;
+
+private:
+    static constexpr auto frame = SRGBA<uint8_t> { 112, 112, 112 };
+    static constexpr auto frameDisabled = SRGBA<uint8_t> { 188, 188, 188 };
+    static constexpr auto face = SRGBA<uint8_t> { 255, 255, 255 };
+    static constexpr auto faceDisabled = SRGBA<uint8_t> { 240, 240, 240 };
+    static constexpr auto accent = SRGBA<uint8_t> { 0, 120, 215 };
+    static constexpr auto button = SRGBA<uint8_t> { 225, 225, 225 };
+    static constexpr auto ink = SRGBA<uint8_t> { 32, 32, 32 };
+    static constexpr float boxSize = 13;
+
+    //The color of the edge of a control.
+    Color frameColor(const RenderElement& renderer) const
+    {
+        if (!isEnabled(renderer))
+            return Color { frameDisabled };
+        return Color { isFocused(renderer) || isHovered(renderer) ? accent : frame };
+    }
+
+    //The color of what a control has chosen or filled.
+    Color markColor(const RenderElement& renderer) const { return Color { isEnabled(renderer) ? accent : frame }; }
+
+    //A filled rectangle with an edge of one pixel.
+    static void paintBox(GraphicsContext& context, const FloatRect& rect, const Color& inner, const Color& edge)
+    {
+        context.fillRect(rect, edge);
+        FloatRect inside = rect;
+        inside.inflate(-1);
+        context.fillRect(inside, inner);
+    }
+
+    //The triangle of a drop-down list, at its right.
+    void paintArrow(const RenderElement& renderer, GraphicsContext& context, const FloatRect& rect) const
+    {
+        Color color { isEnabled(renderer) ? ink : frame };
+        float x = rect.maxX() - 11;
+        float y = rect.y() + rect.height() / 2 - 2;
+        for (int i = 0; i < 4; ++i)
+            context.fillRect(FloatRect(x - 3 + i, y + i, 7 - 2 * i, 1), color);
+    }
+
+    //Checkboxes and radio buttons have no size in the style sheet.
+    static void setBoxSize(Style::ComputedStyle& style)
+    {
+        style.setWidth(Style::PreferredSize::Fixed { boxSize });
+        style.setHeight(Style::PreferredSize::Fixed { boxSize });
+    }
+
+    void adjustCheckboxStyle(Style::ComputedStyle& style, const Element*) const final { setBoxSize(style); }
+    void adjustRadioStyle(Style::ComputedStyle& style, const Element*) const final { setBoxSize(style); }
+
+    void adjustSliderThumbSize(Style::ComputedStyle& style, const Element*) const final
+    {
+        auto appearance = style.usedAppearance();
+        if (appearance != StyleAppearance::SliderThumbHorizontal && appearance != StyleAppearance::SliderThumbVertical)
+            return;
+        bool vertical = appearance == StyleAppearance::SliderThumbVertical;
+        style.setWidth(Style::PreferredSize::Fixed { vertical ? 19.f : 11.f });
+        style.setHeight(Style::PreferredSize::Fixed { vertical ? 11.f : 19.f });
+    }
+
+    //Room around the text of a drop-down list, and for its triangle.
+    Style::PaddingBox platformPopupInternalPaddingBox(const Style::ComputedStyle& style) const final
+    {
+        if (style.usedAppearance() != StyleAppearance::Menulist && style.usedAppearance() != StyleAppearance::MenulistButton)
+            return { 0_css_px };
+        return {
+            Style::PaddingEdge::Fixed { 2.f },
+            Style::PaddingEdge::Fixed { 22.f },
+            Style::PaddingEdge::Fixed { 2.f },
+            Style::PaddingEdge::Fixed { 6.f },
+        };
+    }
+
+    bool paintCheckbox(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        paintBox(context, rect, Color { isEnabled(renderer) && !isPressed(renderer) ? face : faceDisabled }, frameColor(renderer));
+        if (isIndeterminate(renderer)) {
+            FloatRect inside = rect;
+            inside.inflate(-3);
+            context.fillRect(inside, markColor(renderer));
+        } else if (isChecked(renderer)) {
+            Path path;
+            path.moveTo({ rect.x() + rect.width() * 0.2f, rect.y() + rect.height() * 0.5f });
+            path.addLineTo({ rect.x() + rect.width() * 0.42f, rect.y() + rect.height() * 0.72f });
+            path.addLineTo({ rect.x() + rect.width() * 0.8f, rect.y() + rect.height() * 0.27f });
+            context.setStrokeColor(markColor(renderer));
+            context.setStrokeThickness(2);
+            context.strokePath(path);
+        }
+        return false;
+    }
+
+    bool paintRadio(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        FloatRect circle = rect;
+        context.setFillColor(frameColor(renderer));
+        context.fillEllipse(circle);
+        circle.inflate(-1);
+        context.setFillColor(Color { isEnabled(renderer) && !isPressed(renderer) ? face : faceDisabled });
+        context.fillEllipse(circle);
+        if (isChecked(renderer)) {
+            circle.inflate(-2.5f);
+            context.setFillColor(markColor(renderer));
+            context.fillEllipse(circle);
+        }
+        return false;
+    }
+
+    bool paintMenuList(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        paintBox(context, rect, Color { isEnabled(renderer) ? button : faceDisabled }, frameColor(renderer));
+        paintArrow(renderer, context, rect);
+        return false;
+    }
+
+    //A drop-down list with a look of the page: only the triangle is added.
+    bool paintMenuListButton(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        paintArrow(renderer, context, rect);
+        return true;
+    }
+
+    bool paintSliderTrack(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        bool vertical = renderer.style().usedAppearance() == StyleAppearance::SliderVertical;
+        FloatRect groove = vertical ? FloatRect(rect.x() + rect.width() / 2 - 2, rect.y(), 4, rect.height())
+            : FloatRect(rect.x(), rect.y() + rect.height() / 2 - 2, rect.width(), 4);
+        paintBox(context, groove, Color { button }, Color { frameDisabled });
+        return false;
+    }
+
+    bool paintSliderThumb(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        context.fillRect(rect, markColor(renderer));
+        return false;
+    }
+
+    bool paintProgressBar(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
+    {
+        auto* progress = dynamicDowncast<RenderProgress>(renderer);
+        if (!progress)
+            return true;
+        auto& context = paintInfo.context();
+        GraphicsContextStateSaver saver(context);
+        paintBox(context, rect, Color { button }, Color { frameDisabled });
+        FloatRect bar = rect;
+        bar.inflate(-1);
+        //Without a value, a part in the middle.
+        if (progress->position() < 0)
+            bar = FloatRect(bar.x() + bar.width() * 0.375f, bar.y(), bar.width() * 0.25f, bar.height());
+        else
+            bar.setWidth(bar.width() * progress->position());
+        context.fillRect(bar, Color { accent });
+        return false;
+    }
 };
 
 RenderTheme& RenderTheme::singleton()

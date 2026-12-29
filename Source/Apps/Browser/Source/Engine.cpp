@@ -264,16 +264,13 @@ namespace {
 		return pDownload ? WKStringCreateWithUTF8CString(pDownload->sPath) : nullptr;
 	}
 
-	void DidWriteData(WKDownloadRef download, long long, long long iTotal, long long iExpected, const void *)
+	void DidWriteData(WKDownloadRef download, long long iWritten, long long iTotal, long long iExpected, const void *)
 	{
 		DOWNLOAD *pDownload = FindDownload(download);
 		if(pDownload)
 		{
-			//What curl says here is not always the sum, so it is also added up.
-			if(iTotal > pDownload->iReceived)
-			{
-				pDownload->iReceived = iTotal;
-			}
+			//The curl of WebKit gives no total, only the bytes of this part.
+			pDownload->iReceived = iTotal > 0 ? iTotal : pDownload->iReceived + iWritten;
 			if(iExpected > 0)
 			{
 				pDownload->iSize = iExpected;
@@ -387,8 +384,8 @@ namespace {
 		char sUrl[ENGINE_URL_MAX];
 		TakeRequestUrl(WKNavigationActionCopyRequest(action), sUrl, sizeof(sUrl));
 		//A link to a page of the browser. Those that it shows itself are not asked for as a link.
-		if(WKNavigationActionGetNavigationType(action) == kWKFrameNavigationTypeLinkClicked && strncmp(sUrl, "about:", 6) == 0
-			&& strcmp(sUrl, "about:blank") != 0)
+		if(WKNavigationActionGetNavigationType(action) == kWKFrameNavigationTypeLinkClicked && (strncmp(sUrl, "browser:", 8) == 0
+			|| (strncmp(sUrl, "about:", 6) == 0 && strcmp(sUrl, "about:blank") != 0)))
 		{
 			snprintf(gAbout, sizeof(gAbout), "%s", sUrl);
 			WKFramePolicyListenerIgnore(listener);
@@ -666,6 +663,12 @@ bool Engine::Start(const char *sDirectory)
 	WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(storeConfiguration, Path(sDirectory, "CacheStorage"));
 	WKWebsiteDataStoreConfigurationSetGeneralStorageDirectory(storeConfiguration, Path(sDirectory, "Storage"));
 	WKWebsiteDataStoreConfigurationSetCookieStorageFile(storeConfiguration, Path(sDirectory, "Cookies.db"));
+	//Every one that is not set would be made in the directory app0 on the boot disk.
+	WKWebsiteDataStoreConfigurationSetWebSQLDatabaseDirectory(storeConfiguration, Path(sDirectory, "WebSQL"));
+	WKWebsiteDataStoreConfigurationSetMediaKeysStorageDirectory(storeConfiguration, Path(sDirectory, "MediaKeys"));
+	WKWebsiteDataStoreConfigurationSetResourceLoadStatisticsDirectory(storeConfiguration, Path(sDirectory, "Statistics"));
+	WKWebsiteDataStoreConfigurationSetServiceWorkerRegistrationDirectory(storeConfiguration, Path(sDirectory, "ServiceWorkers"));
+	WKWebsiteDataStoreConfigurationSetResourceMonitorThrottlerDirectory(storeConfiguration, Path(sDirectory, "Throttler"));
 	gStore = WKWebsiteDataStoreCreateWithConfiguration(storeConfiguration);
 	return gContext && gStore;
 }

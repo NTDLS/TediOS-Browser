@@ -9,7 +9,7 @@ Controls:
     Size: [356, 40]
   NameLabel:
     Type: Label
-    Text: "&Name:"
+    Text: "Name:"
     Location: [12, 60]
     Size: [90, 20]
   Name:
@@ -18,7 +18,7 @@ Controls:
     Size: [262, 24]
   PasswordLabel:
     Type: Label
-    Text: "&Password:"
+    Text: "Password:"
     Location: [12, 92]
     Size: [90, 20]
   Password:

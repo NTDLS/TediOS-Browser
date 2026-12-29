@@ -168,7 +168,7 @@ bool BrowserForm::Start(const char *sAddress)
 void BrowserForm::Open(const char *sUrl)
 {
 	this->Address.SetText(sUrl);
-	if(Url::Is(sUrl, "about"))
+	if(Url::Is(sUrl, "about") || Url::Is(sUrl, "browser"))
 	{
 		this->ShowAbout(sUrl);
 	}
@@ -599,7 +599,7 @@ void BrowserForm::ListPage(bool bHistory, TextBuffer *pOut)
 		pOut->Add("</a>");
 		if(!bHistory)
 		{
-			pOut->Add("<td><a href=\"about:remove?");
+			pOut->Add("<td><a href=\"browser:remove?");
 			pOut->AddNumber((uint)Page.iId);
 			pOut->Add("\">Remove</a>");
 		}
@@ -619,14 +619,14 @@ void BrowserForm::ListPage(bool bHistory, TextBuffer *pOut)
 	pOut->Add("</table>");
 	if(bHistory)
 	{
-		pOut->Add("<p><a href=\"about:clear-history\">Clear the history</a>");
+		pOut->Add("<p><a href=\"browser:clear-history\">Clear the history</a>");
 	}
 }
 
 //The pages that the browser makes: the bookmarks and the history.
 void BrowserForm::ShowAbout(const char *sUrl)
 {
-	const char *sPage = sUrl + 6;
+	const char *sPage = strchr(sUrl, ':') + 1;
 	TextBuffer Html;
 	if(strncmp(sPage, "remove?", 7) == 0)
 	{
@@ -646,7 +646,7 @@ void BrowserForm::ShowAbout(const char *sUrl)
 		Html.Add(gPageStyle);
 		Html.Add(bHistory ? "<h1>History</h1>" : "<h1>Bookmarks</h1>");
 		this->ListPage(bHistory, &Html);
-		Engine::ShowHtml(Html.Text(), bHistory ? "about:history" : "about:bookmarks");
+		Engine::ShowHtml(Html.Text(), bHistory ? "browser:history" : "browser:bookmarks");
 	}
 	else{
 		Engine::Load("about:blank");
@@ -747,7 +747,7 @@ void BrowserForm::OnMark(Component *pSender)
 {
 	char sUrl[URL_MAX];
 	Engine::Url(sUrl, sizeof(sUrl));
-	if(!*sUrl || Url::Is(sUrl, "about"))
+	if(!*sUrl || Url::Is(sUrl, "about") || Url::Is(sUrl, "browser"))
 	{
 		return;
 	}
@@ -775,12 +775,12 @@ void BrowserForm::OnMark(Component *pSender)
 
 void BrowserForm::OnMarks(Component *pSender)
 {
-	this->Open("about:bookmarks");
+	this->Open("browser:bookmarks");
 }
 
 void BrowserForm::OnHistory(Component *pSender)
 {
-	this->Open("about:history");
+	this->Open("browser:history");
 }
 
 void BrowserForm::OnMarksOpening(Component *pSender)
