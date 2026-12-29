@@ -407,6 +407,12 @@ namespace {
 		{
 			WKFramePolicyListenerUse(listener);
 		}
+		//An error without a page to show, like a sign-in that was cancelled, is not a file to save.
+		else if(response && WKURLResponseHTTPStatusCode(response) >= 400)
+		{
+			snprintf(gMessage, sizeof(gMessage), "The site answered with error %d.", (int)WKURLResponseHTTPStatusCode(response));
+			WKFramePolicyListenerIgnore(listener);
+		}
 		else if(response)
 		{
 			char sUrl[ENGINE_URL_MAX];
@@ -669,6 +675,7 @@ bool Engine::Start(const char *sDirectory)
 	WKWebsiteDataStoreConfigurationSetResourceLoadStatisticsDirectory(storeConfiguration, Path(sDirectory, "Statistics"));
 	WKWebsiteDataStoreConfigurationSetServiceWorkerRegistrationDirectory(storeConfiguration, Path(sDirectory, "ServiceWorkers"));
 	WKWebsiteDataStoreConfigurationSetResourceMonitorThrottlerDirectory(storeConfiguration, Path(sDirectory, "Throttler"));
+	WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(storeConfiguration, Path(sDirectory, "AlternativeServices"));
 	gStore = WKWebsiteDataStoreCreateWithConfiguration(storeConfiguration);
 	return gContext && gStore;
 }

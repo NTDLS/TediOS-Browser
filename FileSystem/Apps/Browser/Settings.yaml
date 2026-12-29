@@ -6,4 +6,4 @@ home: https://lite.duckduckgo.com/lite/
 # Words in the address box that are not an address are looked up here. %s is where they go. "" for no search.
 search: "https://lite.duckduckgo.com/lite?q=%s"
 
-history: 200        # How many pages History.yaml remembers, 0 for none.
+history: 5000       # How many pages Browser.db remembers, 0 for none.

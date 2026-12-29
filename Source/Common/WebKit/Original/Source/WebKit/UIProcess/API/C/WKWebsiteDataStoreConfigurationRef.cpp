@@ -94,6 +94,13 @@ void WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(WKWebsiteDataStoreC
     protect(WebKit::toImpl(configuration))->setCacheStorageDirectory(protect(WebKit::toImpl(directory))->string());
 }
 
+#if defined(__TediOS__)
+void WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory)
+{
+    protect(WebKit::toImpl(configuration))->setAlternativeServicesDirectory(protect(WebKit::toImpl(directory))->string());
+}
+#endif
+
 WKStringRef WKWebsiteDataStoreConfigurationCopyGeneralStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration)
 {
     return WebKit::toCopiedAPI(WebKit::toImpl(configuration)->generalStorageDirectory());

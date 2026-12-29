@@ -1427,10 +1427,10 @@ index 000000000..d06456870
 +} // namespace WebCore
 diff --git a/Source/WebCore/platform/tedios/PlatformTediOS.cpp b/Source/WebCore/platform/tedios/PlatformTediOS.cpp
 new file mode 100644
-index 000000000..f124a44be
+index 000000000..f8e2d6fe5
 --- /dev/null
 +++ b/Source/WebCore/platform/tedios/PlatformTediOS.cpp
-@@ -0,0 +1,276 @@
+@@ -0,0 +1,454 @@
 +/*
 + * What WebCore asks of each port, for TediOS: the clipboard, the theme, the screen, the name in the user agent, MIME types, and what there is
 + * nothing for yet, like a screen reader. Much of it follows the PlayStation port.
@@ -1446,20 +1446,29 @@ index 000000000..f124a44be
 +#include "Editor.h"
 +#include "FloatRect.h"
 +#include "FrameDestructionObserverInlines.h"
++#include "GraphicsContext.h"
++#include "GraphicsContextStateSaver.h"
 +#include "HostWindow.h"
 +#include "LocalFrameInlines.h"
 +#include "MIMETypeRegistry.h"
 +#include "NetworkStateNotifier.h"
 +#include "NodeDocument.h"
 +#include "NotImplemented.h"
++#include "PaintInfo.h"
 +#include "Pasteboard.h"
++#include "Path.h"
 +#include "PlatformScreen.h"
++#include "RenderObjectInlines.h"
++#include "RenderProgress.h"
 +#include "RenderTheme.h"
 +#include "ScrollView.h"
 +#include "Scrollbar.h"
 +#include "ScrollbarThemeComposite.h"
 +#include "Settings.h"
 +#include "SimpleRange.h"
++#include "StyleComputedStyle+GettersInlines.h"
++#include "StyleComputedStyle+SettersInlines.h"
++#include "StylePadding.h"
 +#include "SystemFontDatabase.h"
 +#include "Theme.h"
 +#include "UserAgent.h"
@@ -1598,9 +1607,178 @@ index 000000000..f124a44be
 +    return theme;
 +}
 +
++//The form controls of pages. Those that are not here, like buttons and text fields, are drawn by the style sheet.
 +class RenderThemeTediOS final : public RenderTheme {
 +public:
 +    friend NeverDestroyed<RenderThemeTediOS>;
++
++private:
++    static constexpr auto frame = SRGBA<uint8_t> { 112, 112, 112 };
++    static constexpr auto frameDisabled = SRGBA<uint8_t> { 188, 188, 188 };
++    static constexpr auto face = SRGBA<uint8_t> { 255, 255, 255 };
++    static constexpr auto faceDisabled = SRGBA<uint8_t> { 240, 240, 240 };
++    static constexpr auto accent = SRGBA<uint8_t> { 0, 120, 215 };
++    static constexpr auto button = SRGBA<uint8_t> { 225, 225, 225 };
++    static constexpr auto ink = SRGBA<uint8_t> { 32, 32, 32 };
++    static constexpr float boxSize = 13;
++
++    //The color of the edge of a control.
++    Color frameColor(const RenderElement& renderer) const
++    {
++        if (!isEnabled(renderer))
++            return Color { frameDisabled };
++        return Color { isFocused(renderer) || isHovered(renderer) ? accent : frame };
++    }
++
++    //The color of what a control has chosen or filled.
++    Color markColor(const RenderElement& renderer) const { return Color { isEnabled(renderer) ? accent : frame }; }
++
++    //A filled rectangle with an edge of one pixel.
++    static void paintBox(GraphicsContext& context, const FloatRect& rect, const Color& inner, const Color& edge)
++    {
++        context.fillRect(rect, edge);
++        FloatRect inside = rect;
++        inside.inflate(-1);
++        context.fillRect(inside, inner);
++    }
++
++    //The triangle of a drop-down list, at its right.
++    void paintArrow(const RenderElement& renderer, GraphicsContext& context, const FloatRect& rect) const
++    {
++        Color color { isEnabled(renderer) ? ink : frame };
++        float x = rect.maxX() - 11;
++        float y = rect.y() + rect.height() / 2 - 2;
++        for (int i = 0; i < 4; ++i)
++            context.fillRect(FloatRect(x - 3 + i, y + i, 7 - 2 * i, 1), color);
++    }
++
++    //Checkboxes and radio buttons have no size in the style sheet.
++    static void setBoxSize(Style::ComputedStyle& style)
++    {
++        style.setWidth(Style::PreferredSize::Fixed { boxSize });
++        style.setHeight(Style::PreferredSize::Fixed { boxSize });
++    }
++
++    void adjustCheckboxStyle(Style::ComputedStyle& style, const Element*) const final { setBoxSize(style); }
++    void adjustRadioStyle(Style::ComputedStyle& style, const Element*) const final { setBoxSize(style); }
++
++    void adjustSliderThumbSize(Style::ComputedStyle& style, const Element*) const final
++    {
++        auto appearance = style.usedAppearance();
++        if (appearance != StyleAppearance::SliderThumbHorizontal && appearance != StyleAppearance::SliderThumbVertical)
++            return;
++        bool vertical = appearance == StyleAppearance::SliderThumbVertical;
++        style.setWidth(Style::PreferredSize::Fixed { vertical ? 19.f : 11.f });
++        style.setHeight(Style::PreferredSize::Fixed { vertical ? 11.f : 19.f });
++    }
++
++    //Room around the text of a drop-down list, and for its triangle.
++    Style::PaddingBox platformPopupInternalPaddingBox(const Style::ComputedStyle& style) const final
++    {
++        if (style.usedAppearance() != StyleAppearance::Menulist && style.usedAppearance() != StyleAppearance::MenulistButton)
++            return { 0_css_px };
++        return {
++            Style::PaddingEdge::Fixed { 2.f },
++            Style::PaddingEdge::Fixed { 22.f },
++            Style::PaddingEdge::Fixed { 2.f },
++            Style::PaddingEdge::Fixed { 6.f },
++        };
++    }
++
++    bool paintCheckbox(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        paintBox(context, rect, Color { isEnabled(renderer) && !isPressed(renderer) ? face : faceDisabled }, frameColor(renderer));
++        if (isIndeterminate(renderer)) {
++            FloatRect inside = rect;
++            inside.inflate(-3);
++            context.fillRect(inside, markColor(renderer));
++        } else if (isChecked(renderer)) {
++            Path path;
++            path.moveTo({ rect.x() + rect.width() * 0.2f, rect.y() + rect.height() * 0.5f });
++            path.addLineTo({ rect.x() + rect.width() * 0.42f, rect.y() + rect.height() * 0.72f });
++            path.addLineTo({ rect.x() + rect.width() * 0.8f, rect.y() + rect.height() * 0.27f });
++            context.setStrokeColor(markColor(renderer));
++            context.setStrokeThickness(2);
++            context.strokePath(path);
++        }
++        return false;
++    }
++
++    bool paintRadio(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        FloatRect circle = rect;
++        context.setFillColor(frameColor(renderer));
++        context.fillEllipse(circle);
++        circle.inflate(-1);
++        context.setFillColor(Color { isEnabled(renderer) && !isPressed(renderer) ? face : faceDisabled });
++        context.fillEllipse(circle);
++        if (isChecked(renderer)) {
++            circle.inflate(-2.5f);
++            context.setFillColor(markColor(renderer));
++            context.fillEllipse(circle);
++        }
++        return false;
++    }
++
++    bool paintMenuList(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        paintBox(context, rect, Color { isEnabled(renderer) ? button : faceDisabled }, frameColor(renderer));
++        paintArrow(renderer, context, rect);
++        return false;
++    }
++
++    //A drop-down list with a look of the page: only the triangle is added.
++    bool paintMenuListButton(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        paintArrow(renderer, context, rect);
++        return true;
++    }
++
++    bool paintSliderTrack(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        bool vertical = renderer.style().usedAppearance() == StyleAppearance::SliderVertical;
++        FloatRect groove = vertical ? FloatRect(rect.x() + rect.width() / 2 - 2, rect.y(), 4, rect.height())
++            : FloatRect(rect.x(), rect.y() + rect.height() / 2 - 2, rect.width(), 4);
++        paintBox(context, groove, Color { button }, Color { frameDisabled });
++        return false;
++    }
++
++    bool paintSliderThumb(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        context.fillRect(rect, markColor(renderer));
++        return false;
++    }
++
++    bool paintProgressBar(const RenderElement& renderer, const PaintInfo& paintInfo, const FloatRect& rect) final
++    {
++        auto* progress = dynamicDowncast<RenderProgress>(renderer);
++        if (!progress)
++            return true;
++        auto& context = paintInfo.context();
++        GraphicsContextStateSaver saver(context);
++        paintBox(context, rect, Color { button }, Color { frameDisabled });
++        FloatRect bar = rect;
++        bar.inflate(-1);
++        //Without a value, a part in the middle.
++        if (progress->position() < 0)
++            bar = FloatRect(bar.x() + bar.width() * 0.375f, bar.y(), bar.width() * 0.25f, bar.height());
++        else
++            bar.setWidth(bar.width() * progress->position());
++        context.fillRect(bar, Color { accent });
++        return false;
++    }
 +};
 +
 +RenderTheme& RenderTheme::singleton()
@@ -2951,6 +3129,40 @@ index f49fc985a..6c70a078a 100644
 +#endif
 +
  #endif // WKAPICast_h
+diff --git a/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.cpp b/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.cpp
+index 2c785edfb..755b10af1 100644
+--- a/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.cpp
++++ b/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.cpp
+@@ -94,6 +94,13 @@ void WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(WKWebsiteDataStoreC
+     protect(WebKit::toImpl(configuration))->setCacheStorageDirectory(protect(WebKit::toImpl(directory))->string());
+ }
+ 
++#if defined(__TediOS__)
++void WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory)
++{
++    protect(WebKit::toImpl(configuration))->setAlternativeServicesDirectory(protect(WebKit::toImpl(directory))->string());
++}
++#endif
++
+ WKStringRef WKWebsiteDataStoreConfigurationCopyGeneralStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration)
+ {
+     return WebKit::toCopiedAPI(WebKit::toImpl(configuration)->generalStorageDirectory());
+diff --git a/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.h b/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.h
+index c6c9dde6a..5caacb28b 100644
+--- a/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.h
++++ b/Source/WebKit/UIProcess/API/C/WKWebsiteDataStoreConfigurationRef.h
+@@ -51,6 +51,11 @@ WK_EXPORT void WKWebsiteDataStoreConfigurationSetWebSQLDatabaseDirectory(WKWebsi
+ WK_EXPORT WKStringRef WKWebsiteDataStoreConfigurationCopyCacheStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration);
+ WK_EXPORT void WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory);
+ 
++#if defined(__TediOS__)
++//Every directory that is not set is in the one of the port for all of them.
++WK_EXPORT void WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory);
++#endif
++
+ WK_EXPORT WKStringRef WKWebsiteDataStoreConfigurationCopyGeneralStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration);
+ WK_EXPORT void WKWebsiteDataStoreConfigurationSetGeneralStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory);
+ 
 diff --git a/Source/WebKit/UIProcess/API/C/tedios/WKAPICastTediOS.h b/Source/WebKit/UIProcess/API/C/tedios/WKAPICastTediOS.h
 new file mode 100644
 index 000000000..7418fa1e7
@@ -3513,10 +3725,10 @@ index 000000000..0c5c0a43c
 +#endif
 diff --git a/Source/WebKit/UIProcess/API/C/tedios/WKView.cpp b/Source/WebKit/UIProcess/API/C/tedios/WKView.cpp
 new file mode 100644
-index 000000000..050fef947
+index 000000000..b15db2e61
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/C/tedios/WKView.cpp
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,216 @@
 +/*
 + * Copyright (C) 2021 Sony Interactive Entertainment Inc.
 + *
@@ -3594,6 +3806,16 @@ index 000000000..050fef947
 +WKPageRef WKViewGetPage(WKViewRef view)
 +{
 +    return WebKit::toAPI(WebKit::toImpl(view)->page());
++}
++
++void WKViewSetPopupMenuCallbacks(WKViewRef view, WKViewShowPopupMenuCallback show, WKViewHidePopupMenuCallback hide, const void* clientInfo)
++{
++    WebKit::toImpl(view)->setPopupMenuCallbacks(show, hide, clientInfo);
++}
++
++void WKViewPopupMenuSelect(WKViewRef view, int index)
++{
++    WebKit::toImpl(view)->popupMenuSelected(index);
 +}
 +
 +void WKViewSetSize(WKViewRef view, WKSize viewSize)
@@ -3725,10 +3947,10 @@ index 000000000..050fef947
 +}
 diff --git a/Source/WebKit/UIProcess/API/C/tedios/WKView.h b/Source/WebKit/UIProcess/API/C/tedios/WKView.h
 new file mode 100644
-index 000000000..12e82bfcb
+index 000000000..64ebe5d6d
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/C/tedios/WKView.h
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,71 @@
 +/*
 + * Copyright (C) 2021 Sony Interactive Entertainment Inc.
 + *
@@ -3771,6 +3993,18 @@ index 000000000..12e82bfcb
 +WK_EXPORT void WKViewSetViewClient(WKViewRef, const WKViewClientBase*);
 +
 +WK_EXPORT WKPageRef WKViewGetPage(WKViewRef);
++
++// The drop-down lists of a page are displayed by the application. The items are UTF-8, the flags are kWKViewPopupItem*.
++enum {
++    kWKViewPopupItemEnabled = 1,
++    kWKViewPopupItemLabel = 2,
++    kWKViewPopupItemSeparator = 4,
++};
++typedef void (*WKViewShowPopupMenuCallback)(WKViewRef view, WKRect rect, const char* const* items, const unsigned char* flags, unsigned count, int selected, const void* clientInfo);
++typedef void (*WKViewHidePopupMenuCallback)(WKViewRef view, const void* clientInfo);
++WK_EXPORT void WKViewSetPopupMenuCallbacks(WKViewRef, WKViewShowPopupMenuCallback, WKViewHidePopupMenuCallback, const void* clientInfo);
++// What the user chose: -1 for nothing.
++WK_EXPORT void WKViewPopupMenuSelect(WKViewRef, int index);
 +
 +WK_EXPORT void WKViewSetSize(WKViewRef, WKSize viewSize);
 +
@@ -4199,6 +4433,21 @@ index f5db2f797..a222e231f 100644
          reply(NetworkProcessConnectionInfo { WTF::move(*identifier), cookieAcceptPolicy });
  #elif OS(DARWIN)
          Ref connection = protectedThis->connection();
+diff --git a/Source/WebKit/UIProcess/WebPopupMenuProxy.h b/Source/WebKit/UIProcess/WebPopupMenuProxy.h
+index f8758dd15..b440d2461 100644
+--- a/Source/WebKit/UIProcess/WebPopupMenuProxy.h
++++ b/Source/WebKit/UIProcess/WebPopupMenuProxy.h
+@@ -71,6 +71,10 @@ public:
+     virtual void showPopupMenu(const WebCore::IntRect& rect, WebCore::TextDirection, double pageScaleFactor, const Vector<WebPopupItem>& items, const PlatformPopupMenuData&, int32_t selectedIndex) = 0;
+     virtual void hidePopupMenu() = 0;
+     virtual void cancelTracking() { }
++#if OS(TEDIOS)
++    // What the user chose in the list that the application displays, -1 for nothing.
++    virtual void select(int32_t) { }
++#endif
+ 
+     void invalidate() { m_client = nullptr; }
+ 
 diff --git a/Source/WebKit/UIProcess/WebPreferences.cpp b/Source/WebKit/UIProcess/WebPreferences.cpp
 index c0d067cd1..282132363 100644
 --- a/Source/WebKit/UIProcess/WebPreferences.cpp
@@ -4489,10 +4738,10 @@ index 000000000..d6af3cbe8
 +#endif
 diff --git a/Source/WebKit/UIProcess/tedios/PageClientImpl.cpp b/Source/WebKit/UIProcess/tedios/PageClientImpl.cpp
 new file mode 100644
-index 000000000..4d526ac6f
+index 000000000..a93c8b441
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/tedios/PageClientImpl.cpp
-@@ -0,0 +1,371 @@
+@@ -0,0 +1,400 @@
 +/*
 + * Copyright (C) 2021 Sony Interactive Entertainment Inc.
 + *
@@ -4539,6 +4788,36 @@ index 000000000..4d526ac6f
 +namespace WebKit {
 +
 +WTF_MAKE_TZONE_ALLOCATED_IMPL(PageClientImpl);
++
++namespace {
++
++// Gives a drop-down list to the view, which has the application display it.
++class WebPopupMenuProxyTediOS final : public WebPopupMenuProxy {
++public:
++    WebPopupMenuProxyTediOS(Client& client, TediOSWebView& view)
++        : WebPopupMenuProxy(client)
++        , m_view(view)
++    {
++    }
++
++private:
++    void showPopupMenu(const WebCore::IntRect& rect, WebCore::TextDirection, double, const Vector<WebPopupItem>& items, const PlatformPopupMenuData&, int32_t selectedIndex) final
++    {
++        m_view.showPopupMenu(*this, rect, items, selectedIndex);
++    }
++
++    void hidePopupMenu() final { m_view.hidePopupMenu(*this); }
++
++    void select(int32_t index) final
++    {
++        if (auto* client = this->client())
++            client->valueChangedForPopupMenu(this, index);
++    }
++
++    TediOSWebView& m_view;
++};
++
++}
 +
 +PageClientImpl::PageClientImpl(TediOSWebView& view)
 +    : m_view(view)
@@ -4708,10 +4987,9 @@ index 000000000..4d526ac6f
 +}
 +#endif // ENABLE(TOUCH_EVENTS)
 +
-+RefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(WebPageProxy&  pageProxy)
++RefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(WebPageProxy& pageProxy)
 +{
-+    notImplemented();
-+    return { };
++    return adoptRef(*new WebPopupMenuProxyTediOS(pageProxy.popupMenuClient(), m_view));
 +}
 +
 +#if USE(GRAPHICS_LAYER_WC)
@@ -5056,10 +5334,10 @@ index 000000000..7586b9163
 +} // namespace WebKit
 diff --git a/Source/WebKit/UIProcess/tedios/TediOSWebView.cpp b/Source/WebKit/UIProcess/tedios/TediOSWebView.cpp
 new file mode 100644
-index 000000000..e02d98e99
+index 000000000..8bab63d92
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/tedios/TediOSWebView.cpp
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,224 @@
 +/*
 + * Copyright (C) 2021 Sony Interactive Entertainment Inc.
 + *
@@ -5091,6 +5369,8 @@ index 000000000..e02d98e99
 +#include "APIPageConfiguration.h"
 +#include "DrawingAreaProxy.h"
 +#include "DrawingAreaProxyCoordinatedGraphics.h"
++#include "WKAPICast.h"
++#include <wtf/text/CString.h>
 +#include "WebProcessPool.h"
 +#include <wtf/TZoneMallocInlines.h>
 +
@@ -5242,13 +5522,52 @@ index 000000000..e02d98e99
 +        m_client->setCursor(*this, cursor);
 +}
 +
++void TediOSWebView::showPopupMenu(WebPopupMenuProxy& popup, const WebCore::IntRect& rect, const Vector<WebPopupItem>& items, int32_t selected)
++{
++    m_popup = &popup;
++    if (!m_showPopup) {
++        popupMenuSelected(-1);
++        return;
++    }
++
++    Vector<CString> texts;
++    Vector<const char*> pointers;
++    Vector<unsigned char> flags;
++    for (auto& item : items) {
++        texts.append(item.m_text.utf8());
++        pointers.append(texts.last().data());
++        unsigned char flag = item.m_isEnabled ? kWKViewPopupItemEnabled : 0;
++        if (item.m_isLabel)
++            flag |= kWKViewPopupItemLabel;
++        if (item.m_type == WebPopupItem::Type::Separator)
++            flag |= kWKViewPopupItemSeparator;
++        flags.append(flag);
++    }
++    m_showPopup(toAPI(this), WKRectMake(rect.x(), rect.y(), rect.width(), rect.height()), pointers.span().data(), flags.span().data(), items.size(), selected, m_popupClientInfo);
++}
++
++void TediOSWebView::hidePopupMenu(WebPopupMenuProxy& popup)
++{
++    if (m_popup != &popup)
++        return;
++    m_popup = nullptr;
++    if (m_hidePopup)
++        m_hidePopup(toAPI(this), m_popupClientInfo);
++}
++
++void TediOSWebView::popupMenuSelected(int32_t index)
++{
++    if (auto popup = std::exchange(m_popup, nullptr))
++        popup->select(index);
++}
++
 +} // namespace WebKit
 diff --git a/Source/WebKit/UIProcess/tedios/TediOSWebView.h b/Source/WebKit/UIProcess/tedios/TediOSWebView.h
 new file mode 100644
-index 000000000..ae2a8ed27
+index 000000000..65e55a7d2
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/tedios/TediOSWebView.h
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,116 @@
 +/*
 + * Copyright (C) 2021 Sony Interactive Entertainment Inc.
 + *
@@ -5281,6 +5600,8 @@ index 000000000..ae2a8ed27
 +#include "PageClientImpl.h"
 +#include "WKView.h"
 +#include "WebPageProxy.h"
++#include "WebPopupItem.h"
++#include "WebPopupMenuProxy.h"
 +#include <wtf/TZoneMalloc.h>
 +
 +namespace WebKit {
@@ -5314,6 +5635,17 @@ index 000000000..ae2a8ed27
 +    void requestExitFullScreen();
 +#endif
 +
++    // The drop-down list that is open, see WKView.h.
++    void setPopupMenuCallbacks(WKViewShowPopupMenuCallback show, WKViewHidePopupMenuCallback hide, const void* clientInfo)
++    {
++        m_showPopup = show;
++        m_hidePopup = hide;
++        m_popupClientInfo = clientInfo;
++    }
++    void showPopupMenu(WebPopupMenuProxy&, const WebCore::IntRect&, const Vector<WebPopupItem>&, int32_t selected);
++    void hidePopupMenu(WebPopupMenuProxy&);
++    void popupMenuSelected(int32_t);
++
 +    // Functions called by PageClientImpl
 +    void setViewNeedsDisplay(const WebCore::Region&);
 +#if ENABLE(FULLSCREEN_API)
@@ -5334,6 +5666,10 @@ index 000000000..ae2a8ed27
 +#endif
 +
 +    std::unique_ptr<API::ViewClient> m_client;
++    WKViewShowPopupMenuCallback m_showPopup { nullptr };
++    WKViewHidePopupMenuCallback m_hidePopup { nullptr };
++    const void* m_popupClientInfo { nullptr };
++    RefPtr<WebPopupMenuProxy> m_popup;
 +    const std::unique_ptr<WebKit::PageClientImpl> m_pageClient;
 +    RefPtr<WebPageProxy> m_page;
 +    OptionSet<WebCore::ActivityState> m_viewStateFlags;
