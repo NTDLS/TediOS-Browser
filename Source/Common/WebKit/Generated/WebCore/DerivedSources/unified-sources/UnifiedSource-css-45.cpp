@@ -1,0 +1,8 @@
+#include "css\values\shapes\CSSCircleFunction.cpp"
+#include "css\values\shapes\CSSEllipseFunction.cpp"
+#include "css\values\shapes\CSSInsetFunction.cpp"
+#include "css\values\shapes\CSSPathFunction.cpp"
+#include "css\values\shapes\CSSPolygonFunction.cpp"
+#include "css\values\shapes\CSSRectFunction.cpp"
+#include "css\values\shapes\CSSShapeFunction.cpp"
+#include "css\values\shapes\CSSXywhFunction.cpp"

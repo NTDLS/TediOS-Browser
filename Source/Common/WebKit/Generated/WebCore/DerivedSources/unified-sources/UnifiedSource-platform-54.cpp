@@ -1,0 +1,8 @@
+#include "platform\graphics\skia\ColorSkia.cpp"
+#include "platform\graphics\skia\ColorSpaceSkia.cpp"
+#include "platform\graphics\skia\ComplexTextControllerSkia.cpp"
+#include "platform\graphics\skia\FloatRectSkia.cpp"
+#include "platform\graphics\skia\FloatRoundedRectSkia.cpp"
+#include "platform\graphics\skia\FontCacheSkia.cpp"
+#include "platform\graphics\skia\FontCascadeSkia.cpp"
+#include "platform\graphics\skia\FontCustomPlatformDataSkia.cpp"

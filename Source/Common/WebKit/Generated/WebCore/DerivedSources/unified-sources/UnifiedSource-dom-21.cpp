@@ -1,0 +1,8 @@
+#include "dom\RejectedPromiseTracker.cpp"
+#include "dom\ScopedEventQueue.cpp"
+#include "dom\ScriptElement.cpp"
+#include "dom\ScriptElementCachedScriptFetcher.cpp"
+#include "dom\ScriptExecutionContext.cpp"
+#include "dom\ScriptRunner.cpp"
+#include "dom\ScriptableDocumentParser.cpp"
+#include "dom\ScriptedAnimationController.cpp"

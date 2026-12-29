@@ -1,0 +1,8 @@
+#include "Modules\webtransport\WebTransport.cpp"
+#include "Modules\webtransport\WebTransportBidirectionalStream.cpp"
+#include "Modules\webtransport\WebTransportBidirectionalStreamSource.cpp"
+#include "Modules\webtransport\WebTransportDatagramDuplexStream.cpp"
+#include "Modules\webtransport\WebTransportDatagramsWritable.cpp"
+#include "Modules\webtransport\WebTransportError.cpp"
+#include "Modules\webtransport\WebTransportReceiveStream.cpp"
+#include "Modules\webtransport\WebTransportReceiveStreamByteSource.cpp"

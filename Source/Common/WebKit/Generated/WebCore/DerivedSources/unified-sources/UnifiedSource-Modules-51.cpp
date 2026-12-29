@@ -1,0 +1,8 @@
+#include "Modules\webaudio\AudioWorkletMessagingProxy.cpp"
+#include "Modules\webaudio\AudioWorkletNode.cpp"
+#include "Modules\webaudio\AudioWorkletProcessor.cpp"
+#include "Modules\webaudio\AudioWorkletThread.cpp"
+#include "Modules\webaudio\BaseAudioContext.cpp"
+#include "Modules\webaudio\BiquadDSPKernel.cpp"
+#include "Modules\webaudio\BiquadFilterNode.cpp"
+#include "Modules\webaudio\BiquadProcessor.cpp"

@@ -1,0 +1,8 @@
+#include "Modules\webaudio\AudioBuffer.cpp"
+#include "Modules\webaudio\AudioBufferSourceNode.cpp"
+#include "Modules\webaudio\AudioContext.cpp"
+#include "Modules\webaudio\AudioDestinationNode.cpp"
+#include "Modules\webaudio\AudioListener.cpp"
+#include "Modules\webaudio\AudioNode.cpp"
+#include "Modules\webaudio\AudioNodeInput.cpp"
+#include "Modules\webaudio\AudioNodeOutput.cpp"

@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\RemoteImageBufferSetMessageReceiver.cpp"
+#include "GPUProcess\graphics\RemoteRenderingBackendMessageReceiver.cpp"
+#include "GPUProcess\graphics\RemoteSnapshotRecorderMessageReceiver.cpp"
+#include "GPUProcess\graphics\Model\ModelObjectHeap.cpp"
+#include "GPUProcess\graphics\Model\RemoteMesh.cpp"
+#include "GPUProcess\graphics\Model\RemoteMeshMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteAdapter.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteBindGroup.cpp"

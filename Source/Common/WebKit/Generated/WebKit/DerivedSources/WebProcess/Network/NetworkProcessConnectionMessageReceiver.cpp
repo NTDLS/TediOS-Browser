@@ -1,0 +1,240 @@
+/*
+ * Copyright (C) 2021-2023 Apple Inc. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1.  Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ * 2.  Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in the
+ *     documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS'' AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "config.h"
+#include "NetworkProcessConnection.h"
+
+#include "ArgumentCoders.h" // NOLINT
+#include "Decoder.h" // NOLINT
+#include "HandleMessage.h" // NOLINT
+#include "NetworkProcessConnectionMessages.h" // NOLINT
+#include <JavaScriptCore/ConsoleTypes.h> // NOLINT
+#if HAVE(COOKIE_CHANGE_LISTENER_API)
+#include <WebCore/Cookie.h> // NOLINT
+#endif
+#include <WebCore/FrameIdentifier.h> // NOLINT
+#include <WebCore/HTTPCookieAcceptPolicy.h> // NOLINT
+#include <WebCore/MessagePortIdentifier.h> // NOLINT
+#include <WebCore/NonSerializedDataIdentifier.h> // NOLINT
+#include <WebCore/PageIdentifier.h> // NOLINT
+#if ENABLE(WEB_RTC)
+#include <WebCore/RTCDataChannelIdentifier.h> // NOLINT
+#endif
+#include <WebCore/RegistrableDomain.h> // NOLINT
+#include <WebCore/ResourceError.h> // NOLINT
+#include <WebCore/ResourceLoaderIdentifier.h> // NOLINT
+#include <WebCore/ResourceRequest.h> // NOLINT
+#include <WebCore/ResourceResponse.h> // NOLINT
+#if ENABLE(SHAREABLE_RESOURCE)
+#include <WebCore/ShareableResource.h> // NOLINT
+#endif
+#if ENABLE(WEB_RTC)
+#include <optional> // NOLINT
+#endif
+#if HAVE(COOKIE_CHANGE_LISTENER_API)
+#include <wtf/Vector.h> // NOLINT
+#endif
+#include <wtf/text/WTFString.h> // NOLINT
+
+#if ENABLE(IPC_TESTING_API)
+#include "JSIPCBinding.h"
+#endif
+
+namespace WebKit {
+
+void NetworkProcessConnection::didReceiveMessage(IPC::Connection& connection, IPC::Decoder& decoder)
+{
+#if ENABLE(SHAREABLE_RESOURCE)
+    if (decoder.messageName() == Messages::NetworkProcessConnection::DidCacheResource::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::DidCacheResource>(connection, decoder, this, &NetworkProcessConnection::didCacheResource);
+        return;
+    }
+#endif
+    if (decoder.messageName() == Messages::NetworkProcessConnection::DidFinishPingLoad::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::DidFinishPingLoad>(connection, decoder, this, &NetworkProcessConnection::didFinishPingLoad);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::DidFinishPreconnection::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::DidFinishPreconnection>(connection, decoder, this, &NetworkProcessConnection::didFinishPreconnection);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::SetOnLineState::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::SetOnLineState>(connection, decoder, this, &NetworkProcessConnection::setOnLineState);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::CookieAcceptPolicyChanged::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::CookieAcceptPolicyChanged>(connection, decoder, this, &NetworkProcessConnection::cookieAcceptPolicyChanged);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::UpdateCachedCookiesEnabled::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::UpdateCachedCookiesEnabled>(connection, decoder, this, &NetworkProcessConnection::updateCachedCookiesEnabled);
+        return;
+    }
+#if HAVE(COOKIE_CHANGE_LISTENER_API)
+    if (decoder.messageName() == Messages::NetworkProcessConnection::CookiesAdded::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::CookiesAdded>(connection, decoder, this, &NetworkProcessConnection::cookiesAdded);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::CookiesDeleted::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::CookiesDeleted>(connection, decoder, this, &NetworkProcessConnection::cookiesDeleted);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::AllCookiesDeleted::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::AllCookiesDeleted>(connection, decoder, this, &NetworkProcessConnection::allCookiesDeleted);
+        return;
+    }
+#endif
+#if ENABLE(WEB_RTC)
+    if (decoder.messageName() == Messages::NetworkProcessConnection::ConnectToRTCDataChannelRemoteSource::name()) {
+        IPC::handleMessageAsync<Messages::NetworkProcessConnection::ConnectToRTCDataChannelRemoteSource>(connection, decoder, this, &NetworkProcessConnection::connectToRTCDataChannelRemoteSource);
+        return;
+    }
+#endif
+    if (decoder.messageName() == Messages::NetworkProcessConnection::MessagesAvailableForPort::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::MessagesAvailableForPort>(connection, decoder, this, &NetworkProcessConnection::messagesAvailableForPort);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::DropNonSerializableInProcessCache::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::DropNonSerializableInProcessCache>(connection, decoder, this, &NetworkProcessConnection::dropNonSerializableInProcessCache);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::BroadcastConsoleMessage::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::BroadcastConsoleMessage>(connection, decoder, this, &NetworkProcessConnection::broadcastConsoleMessage);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::LoadCancelledDownloadRedirectRequestInFrame::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::LoadCancelledDownloadRedirectRequestInFrame>(connection, decoder, this, &NetworkProcessConnection::loadCancelledDownloadRedirectRequestInFrame);
+        return;
+    }
+    if (decoder.messageName() == Messages::NetworkProcessConnection::StorageAccessPermissionChanged::name()) {
+        IPC::handleMessage<Messages::NetworkProcessConnection::StorageAccessPermissionChanged>(connection, decoder, this, &NetworkProcessConnection::storageAccessPermissionChanged);
+        return;
+    }
+#if ENABLE(WEB_RTC)
+#endif
+    if (dispatchMessage(connection, decoder))
+        return;
+    UNUSED_PARAM(connection);
+    RELEASE_LOG_ERROR(IPC, "Unhandled message %s to %" PRIu64, IPC::description(decoder.messageName()).characters(), decoder.destinationID());
+    decoder.markInvalid();
+}
+
+void NetworkProcessConnection::didReceiveSyncMessage(IPC::Connection& connection, IPC::Decoder& decoder, UniqueRef<IPC::Encoder>& replyEncoder)
+{
+    ASSERT(isInWebProcess());
+    if (dispatchSyncMessage(connection, decoder, replyEncoder))
+        return;
+    UNUSED_PARAM(connection);
+    UNUSED_PARAM(replyEncoder);
+    RELEASE_LOG_ERROR(IPC, "Unhandled synchronous message %s to %" PRIu64, description(decoder.messageName()).characters(), decoder.destinationID());
+    decoder.markInvalid();
+}
+
+} // namespace WebKit
+
+#if ENABLE(IPC_TESTING_API)
+
+namespace IPC {
+
+#if ENABLE(SHAREABLE_RESOURCE)
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_DidCacheResource>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::DidCacheResource::Arguments>(globalObject, decoder);
+}
+#endif
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_DidFinishPingLoad>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::DidFinishPingLoad::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_DidFinishPreconnection>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::DidFinishPreconnection::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_SetOnLineState>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::SetOnLineState::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_CookieAcceptPolicyChanged>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::CookieAcceptPolicyChanged::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_UpdateCachedCookiesEnabled>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::UpdateCachedCookiesEnabled::Arguments>(globalObject, decoder);
+}
+#if HAVE(COOKIE_CHANGE_LISTENER_API)
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_CookiesAdded>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::CookiesAdded::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_CookiesDeleted>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::CookiesDeleted::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_AllCookiesDeleted>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::AllCookiesDeleted::Arguments>(globalObject, decoder);
+}
+#endif
+#if ENABLE(WEB_RTC)
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_ConnectToRTCDataChannelRemoteSource>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::ConnectToRTCDataChannelRemoteSource::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessageReply<MessageName::NetworkProcessConnection_ConnectToRTCDataChannelRemoteSource>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::ConnectToRTCDataChannelRemoteSource::ReplyArguments>(globalObject, decoder);
+}
+#endif
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_MessagesAvailableForPort>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::MessagesAvailableForPort::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_DropNonSerializableInProcessCache>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::DropNonSerializableInProcessCache::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_BroadcastConsoleMessage>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::BroadcastConsoleMessage::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_LoadCancelledDownloadRedirectRequestInFrame>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::LoadCancelledDownloadRedirectRequestInFrame::Arguments>(globalObject, decoder);
+}
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_StorageAccessPermissionChanged>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::StorageAccessPermissionChanged::Arguments>(globalObject, decoder);
+}
+#if ENABLE(WEB_RTC)
+template<> std::optional<JSC::JSValue> jsValueForDecodedMessage<MessageName::NetworkProcessConnection_ConnectToRTCDataChannelRemoteSourceReply>(JSC::JSGlobalObject* globalObject, Decoder& decoder)
+{
+    return jsValueForDecodedArguments<Messages::NetworkProcessConnection::ConnectToRTCDataChannelRemoteSourceReply::Arguments>(globalObject, decoder);
+}
+#endif
+
+}
+
+#endif
+

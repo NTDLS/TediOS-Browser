@@ -1,0 +1,8 @@
+#include "css\CSSBorderImageWidthValue.cpp"
+#include "css\CSSBoxShadowPropertyValue.cpp"
+#include "css\CSSCanvasValue.cpp"
+#include "css\CSSClipValue.cpp"
+#include "css\CSSColorImageValue.cpp"
+#include "css\CSSColorSchemeValue.cpp"
+#include "css\CSSColorValue.cpp"
+#include "css\CSSComputedStyleDeclaration.cpp"

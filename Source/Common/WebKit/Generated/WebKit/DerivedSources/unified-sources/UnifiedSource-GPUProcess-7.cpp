@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteExternalTexture.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteGPU.cpp"
+#include "GPUProcess\graphics\WebGPU\RemotePipelineLayout.cpp"
+#include "GPUProcess\graphics\WebGPU\RemotePresentationContext.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteQuerySet.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteQueue.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteRenderBundle.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteRenderBundleEncoder.cpp"

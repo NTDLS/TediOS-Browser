@@ -1,0 +1,8 @@
+#include "GPUProcess\media\RemoteMediaPlayerProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteMediaResourceLoaderMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteRemoteCommandListenerProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteVideoFrameObjectHeapMessageReceiver.cpp"
+#include "GPUProcess\webrtc\RemoteSampleBufferDisplayLayerManager.cpp"
+#include "GPUProcess\webrtc\LibWebRTCCodecsProxyMessageReceiver.cpp"
+#include "GPUProcess\webrtc\RemoteAudioMediaStreamTrackRendererInternalUnitManagerMessageReceiver.cpp"
+#include "GPUProcess\webrtc\RemoteSampleBufferDisplayLayerManagerMessageReceiver.cpp"

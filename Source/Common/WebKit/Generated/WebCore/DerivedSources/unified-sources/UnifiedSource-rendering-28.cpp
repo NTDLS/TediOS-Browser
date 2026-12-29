@@ -1,0 +1,8 @@
+#include "rendering\svg\SVGInlineFlowBox.cpp"
+#include "rendering\svg\SVGInlineTextBox.cpp"
+#include "rendering\svg\SVGPathFromElement.cpp"
+#include "rendering\svg\SVGRenderSupport.cpp"
+#include "rendering\svg\SVGRenderTreeAsText.cpp"
+#include "rendering\svg\SVGRenderingContext.cpp"
+#include "rendering\svg\SVGRootInlineBox.cpp"
+#include "rendering\svg\SVGTextBoxPainter.cpp"

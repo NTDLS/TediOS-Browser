@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteRenderPassEncoder.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteRenderPipeline.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteSampler.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteShaderModule.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteTexture.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteTextureView.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRBinding.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRProjectionLayer.cpp"

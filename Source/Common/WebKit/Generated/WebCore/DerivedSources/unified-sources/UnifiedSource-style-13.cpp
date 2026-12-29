@@ -1,0 +1,8 @@
+#include "style\values\align\StyleAlignContent.cpp"
+#include "style\values\align\StyleAlignItems.cpp"
+#include "style\values\align\StyleAlignSelf.cpp"
+#include "style\values\align\StyleJustifyContent.cpp"
+#include "style\values\align\StyleJustifyItems.cpp"
+#include "style\values\align\StyleJustifySelf.cpp"
+#include "style\values\anchor-position\StylePositionAnchor.cpp"
+#include "style\values\anchor-position\StylePositionArea.cpp"

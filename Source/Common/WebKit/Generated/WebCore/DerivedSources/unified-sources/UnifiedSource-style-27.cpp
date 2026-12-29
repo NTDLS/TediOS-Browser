@@ -1,0 +1,8 @@
+#include "style\values\images\kinds\StyleFilterImage.cpp"
+#include "style\values\images\kinds\StyleGeneratedImage.cpp"
+#include "style\values\images\kinds\StyleGradientImage.cpp"
+#include "style\values\images\kinds\StyleImageSet.cpp"
+#include "style\values\images\kinds\StyleInvalidImage.cpp"
+#include "style\values\images\kinds\StyleMultiImage.cpp"
+#include "style\values\images\kinds\StyleNamedImage.cpp"
+#include "style\values\images\kinds\StylePaintImage.cpp"

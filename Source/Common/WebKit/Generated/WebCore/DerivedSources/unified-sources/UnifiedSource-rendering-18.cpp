@@ -1,0 +1,8 @@
+#include "rendering\RenderViewTransitionCapture.cpp"
+#include "rendering\RenderWidget.cpp"
+#include "rendering\ScrollbarUpdateScope.cpp"
+#include "rendering\StyledMarkedText.cpp"
+#include "rendering\SubtreeScrollbarChangesState.cpp"
+#include "rendering\TableLayout.cpp"
+#include "rendering\TextBoxPainter.cpp"
+#include "rendering\TextBoxTrimmer.cpp"

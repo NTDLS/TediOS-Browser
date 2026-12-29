@@ -1,0 +1,8 @@
+#include "WebProcess\GPU\graphics\RemoteResourceCacheProxy.cpp"
+#include "WebProcess\GPU\graphics\RemoteSnapshotRecorderProxy.cpp"
+#include "WebProcess\GPU\graphics\RemoteGraphicsContextGLProxyMessageReceiver.cpp"
+#include "WebProcess\GPU\graphics\RemoteImageBufferProxyMessageReceiver.cpp"
+#include "WebProcess\GPU\graphics\RemoteRenderingBackendProxyMessageReceiver.cpp"
+#include "WebProcess\GPU\graphics\Model\ModelDowncastConvertToBackingContext.cpp"
+#include "WebProcess\GPU\graphics\Model\RemoteMeshProxy.cpp"
+#include "WebProcess\GPU\graphics\WebGPU\RemoteAdapterProxy.cpp"

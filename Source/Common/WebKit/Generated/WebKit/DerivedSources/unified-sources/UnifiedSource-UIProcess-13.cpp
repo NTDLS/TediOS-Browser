@@ -1,0 +1,8 @@
+#include "UIProcess\WebFullScreenManagerProxyMessageReceiver.cpp"
+#include "UIProcess\WebGeolocationManagerProxyMessageReceiver.cpp"
+#include "UIProcess\WebLockRegistryProxyMessageReceiver.cpp"
+#include "UIProcess\WebPageProxyMessageReceiver.cpp"
+#include "UIProcess\WebPasteboardProxyMessageReceiver.cpp"
+#include "UIProcess\WebPermissionControllerProxyMessageReceiver.cpp"
+#include "UIProcess\WebProcessPoolMessageReceiver.cpp"
+#include "UIProcess\WebProcessProxyMessageReceiver.cpp"

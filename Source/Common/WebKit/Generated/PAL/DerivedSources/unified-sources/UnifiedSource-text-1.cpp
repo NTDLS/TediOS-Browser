@@ -1,0 +1,8 @@
+#include "text\EncodingTables.cpp"
+#include "text\TextCodec.cpp"
+#include "text\TextCodecCJK.cpp"
+#include "text\TextCodecICU.cpp"
+#include "text\TextCodecLatin1.cpp"
+#include "text\TextCodecReplacement.cpp"
+#include "text\TextCodecSingleByte.cpp"
+#include "text\TextCodecUTF16.cpp"

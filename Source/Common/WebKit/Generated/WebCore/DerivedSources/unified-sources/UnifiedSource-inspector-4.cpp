@@ -1,0 +1,8 @@
+#include "inspector\InspectorResourceUtilities.cpp"
+#include "inspector\InspectorShaderProgram.cpp"
+#include "inspector\InspectorStyleSheet.cpp"
+#include "inspector\InspectorThreadableLoaderClient.cpp"
+#include "inspector\InstrumentingAgents.cpp"
+#include "inspector\NetworkResourcesData.cpp"
+#include "inspector\PageDebugger.cpp"
+#include "inspector\PageInspectorController.cpp"

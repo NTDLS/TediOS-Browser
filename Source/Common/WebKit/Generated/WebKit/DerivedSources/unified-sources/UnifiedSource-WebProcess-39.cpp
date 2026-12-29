@@ -1,0 +1,6 @@
+#include "WebProcess\WebStorage\StorageAreaMap.cpp"
+#include "WebProcess\WebStorage\StorageNamespaceImpl.cpp"
+#include "WebProcess\WebStorage\WebStorageNamespaceProvider.cpp"
+#include "WebProcess\WebStorage\StorageAreaMapMessageReceiver.cpp"
+#include "WebProcess\XR\PlatformXRSystemProxy.cpp"
+#include "WebProcess\XR\PlatformXRSystemProxyMessageReceiver.cpp"

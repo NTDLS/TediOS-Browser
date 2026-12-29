@@ -1,0 +1,8 @@
+#include "NetworkProcess\ServiceWorker\ServiceWorkerNavigationPreloader.cpp"
+#include "NetworkProcess\ServiceWorker\ServiceWorkerSoftUpdateLoader.cpp"
+#include "NetworkProcess\ServiceWorker\WebSWRegistrationStore.cpp"
+#include "NetworkProcess\ServiceWorker\ServiceWorkerDownloadTaskMessageReceiver.cpp"
+#include "NetworkProcess\ServiceWorker\ServiceWorkerFetchTaskMessageReceiver.cpp"
+#include "NetworkProcess\ServiceWorker\WebSWServerConnectionMessageReceiver.cpp"
+#include "NetworkProcess\ServiceWorker\WebSWServerToContextConnectionMessageReceiver.cpp"
+#include "NetworkProcess\SharedWorker\WebSharedWorker.cpp"

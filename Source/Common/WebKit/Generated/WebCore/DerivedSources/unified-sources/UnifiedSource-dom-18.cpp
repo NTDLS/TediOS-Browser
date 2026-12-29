@@ -1,0 +1,8 @@
+#include "dom\NodeFilterCondition.cpp"
+#include "dom\NodeIterator.cpp"
+#include "dom\NodeList.cpp"
+#include "dom\NodeRareData.cpp"
+#include "dom\NodeTraversal.cpp"
+#include "dom\Observable.cpp"
+#include "dom\PageRevealEvent.cpp"
+#include "dom\PageSwapEvent.cpp"

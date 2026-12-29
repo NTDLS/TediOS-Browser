@@ -1,0 +1,8 @@
+#include "page\WebKitBuffer.cpp"
+#include "page\WebKitBufferNamespace.cpp"
+#include "page\WebKitJSHandle.cpp"
+#include "page\WebKitNodeSnapshot.cpp"
+#include "page\WheelEventDeltaFilter.cpp"
+#include "page\WheelEventTestMonitor.cpp"
+#include "page\WindowFeatures.cpp"
+#include "page\WindowFocusAllowedIndicator.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\Model.cpp"
+#include "platform\graphics\ModelContext.cpp"
+#include "platform\graphics\NamedImageGeneratedImage.cpp"
+#include "platform\graphics\NativeImage.cpp"
+#include "platform\graphics\NativeImageSource.cpp"
+#include "platform\graphics\NullImageBufferBackend.cpp"
+#include "platform\graphics\Path.cpp"
+#include "platform\graphics\PathImpl.cpp"

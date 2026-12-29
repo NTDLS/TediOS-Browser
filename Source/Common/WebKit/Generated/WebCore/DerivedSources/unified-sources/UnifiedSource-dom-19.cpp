@@ -1,0 +1,8 @@
+#include "dom\PageTransitionEvent.cpp"
+#include "dom\PendingScript.cpp"
+#include "dom\PointerEvent.cpp"
+#include "dom\PointerEventTypeNames.cpp"
+#include "dom\PopStateEvent.cpp"
+#include "dom\PopoverData.cpp"
+#include "dom\Position.cpp"
+#include "dom\PositionIterator.cpp"

@@ -1,0 +1,8 @@
+#include "UIProcess\Inspector\Agents\ProxyingPageAgent.cpp"
+#include "UIProcess\Inspector\Agents\ProxyingNetworkAgentMessageReceiver.cpp"
+#include "UIProcess\Inspector\Agents\ProxyingPageAgentMessageReceiver.cpp"
+#include "UIProcess\Media\AudioSessionRoutingArbitratorProxy.cpp"
+#include "UIProcess\Media\MediaUsageManager.cpp"
+#include "UIProcess\Media\RemoteMediaSessionClientProxy.cpp"
+#include "UIProcess\Media\RemoteMediaSessionCoordinatorProxy.cpp"
+#include "UIProcess\Media\RemoteMediaSessionManagerProxy.cpp"

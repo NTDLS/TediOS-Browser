@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteCommandEncoderMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteCompositorIntegrationMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteComputePassEncoderMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteComputePipelineMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteDeviceMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteExternalTextureMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteGPUMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemotePipelineLayoutMessageReceiver.cpp"

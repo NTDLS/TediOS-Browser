@@ -1,0 +1,8 @@
+#include "style\values\text\StyleLetterSpacing.cpp"
+#include "style\values\text\StyleTabSize.cpp"
+#include "style\values\text\StyleTextAlign.cpp"
+#include "style\values\text\StyleTextAlignLast.cpp"
+#include "style\values\text\StyleTextAutospace.cpp"
+#include "style\values\text\StyleTextIndent.cpp"
+#include "style\values\text\StyleTextTransform.cpp"
+#include "style\values\text\StyleWhiteSpaceTrim.cpp"

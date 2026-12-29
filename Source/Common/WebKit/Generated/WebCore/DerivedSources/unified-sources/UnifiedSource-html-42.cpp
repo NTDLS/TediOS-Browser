@@ -1,0 +1,7 @@
+#include "html\track\VTTScanner.cpp"
+#include "html\track\VideoTrack.cpp"
+#include "html\track\VideoTrackConfiguration.cpp"
+#include "html\track\VideoTrackList.cpp"
+#include "html\track\WebVTTElement.cpp"
+#include "html\track\WebVTTParser.cpp"
+#include "html\track\WebVTTTokenizer.cpp"

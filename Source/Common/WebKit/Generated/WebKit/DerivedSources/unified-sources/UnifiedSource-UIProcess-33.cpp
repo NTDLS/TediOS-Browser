@@ -1,0 +1,8 @@
+#include "UIProcess\Notifications\WebNotification.cpp"
+#include "UIProcess\Notifications\WebNotificationManagerMessageHandler.cpp"
+#include "UIProcess\Notifications\WebNotificationManagerProxy.cpp"
+#include "UIProcess\Notifications\WebNotificationProvider.cpp"
+#include "UIProcess\UserContent\WebScriptMessageHandler.cpp"
+#include "UIProcess\UserContent\WebUserContentControllerProxy.cpp"
+#include "UIProcess\WebAuthentication\Authenticator.cpp"
+#include "UIProcess\WebAuthentication\AuthenticatorTransportService.cpp"

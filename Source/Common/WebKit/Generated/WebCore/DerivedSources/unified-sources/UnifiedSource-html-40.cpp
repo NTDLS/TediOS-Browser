@@ -1,0 +1,8 @@
+#include "html\track\InbandDataTextTrack.cpp"
+#include "html\track\InbandGenericTextTrack.cpp"
+#include "html\track\InbandTextTrack.cpp"
+#include "html\track\InbandWebVTTTextTrack.cpp"
+#include "html\track\LoadableTextTrack.cpp"
+#include "html\track\TextTrack.cpp"
+#include "html\track\TextTrackCue.cpp"
+#include "html\track\TextTrackCueGeneric.cpp"

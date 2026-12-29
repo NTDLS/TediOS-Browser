@@ -1,0 +1,8 @@
+#include "css\deprecated-cssom\DeprecatedCSSOMPrimitiveValue.cpp"
+#include "css\deprecated-cssom\DeprecatedCSSOMPrimitiveValueData.cpp"
+#include "css\deprecated-cssom\DeprecatedCSSOMRGBColor.cpp"
+#include "css\deprecated-cssom\DeprecatedCSSOMRect.cpp"
+#include "css\deprecated-cssom\DeprecatedCSSOMValue.cpp"
+#include "css\deprecated-cssom\DeprecatedCSSOMValueList.cpp"
+#include "css\parser\CSSAtRuleID.cpp"
+#include "css\parser\CSSCustomPropertySyntax.cpp"

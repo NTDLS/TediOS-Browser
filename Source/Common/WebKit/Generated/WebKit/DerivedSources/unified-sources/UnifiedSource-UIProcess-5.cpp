@@ -1,0 +1,8 @@
+#include "UIProcess\RemotePageWebAuthenticatorCoordinatorProxy.cpp"
+#include "UIProcess\RemotePageWebDeviceOrientationUpdateProviderProxy.cpp"
+#include "UIProcess\ResponsivenessTimer.cpp"
+#include "UIProcess\SessionHistoryTraversalQueue.cpp"
+#include "UIProcess\SpeechRecognitionPermissionManager.cpp"
+#include "UIProcess\SpeechRecognitionRemoteRealtimeMediaSource.cpp"
+#include "UIProcess\SpeechRecognitionRemoteRealtimeMediaSourceManager.cpp"
+#include "UIProcess\SpeechRecognitionServer.cpp"

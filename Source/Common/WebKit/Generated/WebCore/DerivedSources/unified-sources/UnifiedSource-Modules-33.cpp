@@ -1,0 +1,8 @@
+#include "Modules\mediastream\RTCErrorEvent.cpp"
+#include "Modules\mediastream\RTCIceCandidate.cpp"
+#include "Modules\mediastream\RTCIceCandidateFields.cpp"
+#include "Modules\mediastream\RTCIceTransport.cpp"
+#include "Modules\mediastream\RTCPeerConnection.cpp"
+#include "Modules\mediastream\RTCPeerConnectionIceErrorEvent.cpp"
+#include "Modules\mediastream\RTCPeerConnectionIceEvent.cpp"
+#include "Modules\mediastream\RTCRtpReceiver.cpp"

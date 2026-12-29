@@ -1,0 +1,8 @@
+#include "WebProcess\Geolocation\WebGeolocationManager.cpp"
+#include "WebProcess\Geolocation\WebGeolocationManagerMessageReceiver.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundle.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundleClient.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundleDOMWindowExtension.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundleHitTestResult.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundlePageContextMenuClient.cpp"
+#include "WebProcess\InjectedBundle\InjectedBundlePageEditorClient.cpp"

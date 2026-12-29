@@ -1,0 +1,8 @@
+#include "UIProcess\WebURLSchemeTask.cpp"
+#include "UIProcess\DrawingAreaProxyMessageReceiver.cpp"
+#include "UIProcess\SpeechRecognitionRemoteRealtimeMediaSourceManagerMessageReceiver.cpp"
+#include "UIProcess\SpeechRecognitionServerMessageReceiver.cpp"
+#include "UIProcess\VisitedLinkStoreMessageReceiver.cpp"
+#include "UIProcess\WebBackForwardListMessageReceiver.cpp"
+#include "UIProcess\WebFrameProxyFromNetworkProcessMessageReceiver.cpp"
+#include "UIProcess\WebFrameProxyMessageReceiver.cpp"

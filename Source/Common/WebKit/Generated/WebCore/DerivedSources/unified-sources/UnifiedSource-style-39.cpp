@@ -1,0 +1,8 @@
+#include "style\values\text\StyleWordSpacing.cpp"
+#include "style\values\text-decoration\StyleTextDecorationInset.cpp"
+#include "style\values\text-decoration\StyleTextDecorationLine.cpp"
+#include "style\values\text-decoration\StyleTextDecorationThickness.cpp"
+#include "style\values\text-decoration\StyleTextEmphasisPosition.cpp"
+#include "style\values\text-decoration\StyleTextEmphasisStyle.cpp"
+#include "style\values\text-decoration\StyleTextShadow.cpp"
+#include "style\values\text-decoration\StyleTextUnderlineOffset.cpp"

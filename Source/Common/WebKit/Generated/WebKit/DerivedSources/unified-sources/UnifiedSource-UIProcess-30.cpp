@@ -1,0 +1,8 @@
+#include "UIProcess\Inspector\WebPageDebuggable.cpp"
+#include "UIProcess\Inspector\WebPageInspectorController.cpp"
+#include "UIProcess\Inspector\RemoteWebInspectorUIProxyMessageReceiver.cpp"
+#include "UIProcess\Inspector\WebInspectorBackendProxyMessageReceiver.cpp"
+#include "UIProcess\Inspector\WebInspectorUIProxyMessageReceiver.cpp"
+#include "UIProcess\Inspector\Agents\InspectorBrowserAgent.cpp"
+#include "UIProcess\Inspector\Agents\InspectorStorageAgent.cpp"
+#include "UIProcess\Inspector\Agents\ProxyingNetworkAgent.cpp"

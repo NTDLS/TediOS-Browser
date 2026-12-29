@@ -1,0 +1,8 @@
+#include "WebProcess\WebPage\VisitedLinkTableController.cpp"
+#include "WebProcess\WebPage\WebBackForwardListProxy.cpp"
+#include "WebProcess\WebPage\WebContextMenu.cpp"
+#include "WebProcess\WebPage\WebCookieCache.cpp"
+#include "WebProcess\WebPage\WebCookieJar.cpp"
+#include "WebProcess\WebPage\WebDisplayRefreshMonitor.cpp"
+#include "WebProcess\WebPage\WebFoundTextRangeController.cpp"
+#include "WebProcess\WebPage\WebFrame.cpp"

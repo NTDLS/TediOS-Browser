@@ -1,0 +1,8 @@
+#include "Modules\mediacapabilities\NavigatorMediaCapabilities.cpp"
+#include "Modules\mediacapabilities\WorkerNavigatorMediaCapabilities.cpp"
+#include "Modules\mediacontrols\LocalDOMWindowMediaControls.cpp"
+#include "Modules\mediacontrols\MediaControlsHost.cpp"
+#include "Modules\mediacontrols\MediaControlsUtils.cpp"
+#include "Modules\mediarecorder\BlobEvent.cpp"
+#include "Modules\mediarecorder\MediaRecorder.cpp"
+#include "Modules\mediarecorder\MediaRecorderErrorEvent.cpp"

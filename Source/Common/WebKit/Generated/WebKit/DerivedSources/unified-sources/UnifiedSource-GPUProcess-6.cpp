@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteBindGroupLayout.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteBuffer.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteCommandBuffer.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteCommandEncoder.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteCompositorIntegration.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteComputePassEncoder.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteComputePipeline.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteDevice.cpp"

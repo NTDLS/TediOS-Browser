@@ -1,0 +1,8 @@
+#include "editing\SmartReplace.cpp"
+#include "editing\SpellChecker.cpp"
+#include "editing\SpellingCorrectionCommand.cpp"
+#include "editing\SplitElementCommand.cpp"
+#include "editing\SplitTextNodeCommand.cpp"
+#include "editing\SplitTextNodeContainingElementCommand.cpp"
+#include "editing\TextCheckingHelper.cpp"
+#include "editing\TextInsertionBaseCommand.cpp"

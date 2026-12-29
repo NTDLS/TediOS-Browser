@@ -1,0 +1,8 @@
+#include "editing\HTMLInterchange.cpp"
+#include "editing\ICUSearcher.cpp"
+#include "editing\IndentOutdentCommand.cpp"
+#include "editing\InsertIntoTextNodeCommand.cpp"
+#include "editing\InsertLineBreakCommand.cpp"
+#include "editing\InsertListCommand.cpp"
+#include "editing\InsertNestedListCommand.cpp"
+#include "editing\InsertNodeBeforeCommand.cpp"

@@ -117,7 +117,7 @@ StackBounds StackBounds::newThreadStackBounds(PlatformThreadHandle thread)
 
     pthread_attr_t sattr;
     pthread_attr_init(&sattr);
-#if HAVE(PTHREAD_NP_H) || OS(NETBSD)
+#if (HAVE(PTHREAD_NP_H) && !OS(TEDIOS)) || OS(NETBSD)
     // e.g. on FreeBSD 5.4, neundorf@kde.org
     pthread_attr_get_np(thread, &sattr);
 #else

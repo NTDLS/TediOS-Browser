@@ -1,0 +1,8 @@
+#include "style\computed\data\StyleMaskBorderData.cpp"
+#include "style\computed\data\StyleMultiColumnData.cpp"
+#include "style\computed\data\StyleNonInheritedData.cpp"
+#include "style\computed\data\StyleNonInheritedMiscData.cpp"
+#include "style\computed\data\StyleNonInheritedRareData.cpp"
+#include "style\computed\data\StyleSVGData.cpp"
+#include "style\computed\data\StyleSVGFillData.cpp"
+#include "style\computed\data\StyleSVGLayoutData.cpp"

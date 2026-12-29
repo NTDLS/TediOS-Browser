@@ -1,0 +1,8 @@
+#include "style\values\overflow\StyleScrollbarGutter.cpp"
+#include "style\values\page\StylePageSize.cpp"
+#include "style\values\pointerevents\StyleTouchAction.cpp"
+#include "style\values\primitives\StyleCustomIdent.cpp"
+#include "style\values\primitives\StyleLengthResolution.cpp"
+#include "style\values\primitives\StylePosition.cpp"
+#include "style\values\primitives\StylePrimitiveData.cpp"
+#include "style\values\primitives\StylePrimitiveNumericTypes+Conversions.cpp"

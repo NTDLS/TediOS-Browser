@@ -1,0 +1,8 @@
+#include "platform\graphics\ImageFrameAnimator.cpp"
+#include "platform\graphics\ImageFrameWorkQueue.cpp"
+#include "platform\graphics\ImagePaintingOptions.cpp"
+#include "platform\graphics\ImageResolution.cpp"
+#include "platform\graphics\ImageSource.cpp"
+#include "platform\graphics\ImageUtilities.cpp"
+#include "platform\graphics\InbandGenericCue.cpp"
+#include "platform\graphics\IntPoint.cpp"

@@ -1,0 +1,8 @@
+#include "style\StyleSheetContentsCache.cpp"
+#include "style\StyleSubstitutionResolver.cpp"
+#include "style\StyleTransformResolver.cpp"
+#include "style\StyleTreeResolver.cpp"
+#include "style\StyleUpdate.cpp"
+#include "style\Styleable.cpp"
+#include "style\UserAgentStyle.cpp"
+#include "style\calc\StyleCalculationTree+Conversion.cpp"

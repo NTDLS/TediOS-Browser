@@ -1,0 +1,8 @@
+#include "WebProcess\Inspector\WasmDebuggerDispatcherMessageReceiver.cpp"
+#include "WebProcess\Inspector\WebInspectorBackendMessageReceiver.cpp"
+#include "WebProcess\Inspector\WebInspectorInterruptDispatcherMessageReceiver.cpp"
+#include "WebProcess\Inspector\WebInspectorUIMessageReceiver.cpp"
+#include "WebProcess\Media\RemoteMediaSessionManager.cpp"
+#include "WebProcess\Media\RemoteMediaSessionManagerMessageReceiver.cpp"
+#include "WebProcess\MediaSession\RemoteMediaSessionCoordinator.cpp"
+#include "WebProcess\MediaSession\RemoteMediaSessionCoordinatorMessageReceiver.cpp"

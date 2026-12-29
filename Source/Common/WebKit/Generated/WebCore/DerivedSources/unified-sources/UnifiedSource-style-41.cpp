@@ -1,0 +1,8 @@
+#include "style\values\transforms\functions\StyleMatrix3DTransformFunction.cpp"
+#include "style\values\transforms\functions\StyleMatrixTransformFunction.cpp"
+#include "style\values\transforms\functions\StylePerspectiveTransformFunction.cpp"
+#include "style\values\transforms\functions\StyleRotateTransformFunction.cpp"
+#include "style\values\transforms\functions\StyleScaleTransformFunction.cpp"
+#include "style\values\transforms\functions\StyleSkewTransformFunction.cpp"
+#include "style\values\transforms\functions\StyleTransformFunctionBase.cpp"
+#include "style\values\transforms\functions\StyleTranslateTransformFunction.cpp"

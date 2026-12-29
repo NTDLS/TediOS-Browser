@@ -1,0 +1,8 @@
+#include "GPUProcess\media\RemoteCDMInstanceProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteCDMInstanceSessionProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteCDMProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteLegacyCDMFactoryProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteLegacyCDMProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteLegacyCDMSessionProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteMediaEngineConfigurationFactoryProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteMediaPlayerManagerProxyMessageReceiver.cpp"

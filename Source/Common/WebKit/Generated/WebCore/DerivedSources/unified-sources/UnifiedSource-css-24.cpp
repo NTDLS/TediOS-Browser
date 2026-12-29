@@ -1,0 +1,8 @@
+#include "css\parser\CSSPropertyParserConsumer+Anchor.cpp"
+#include "css\parser\CSSPropertyParserConsumer+Animations.cpp"
+#include "css\parser\CSSPropertyParserConsumer+Background.cpp"
+#include "css\parser\CSSPropertyParserConsumer+Box.cpp"
+#include "css\parser\CSSPropertyParserConsumer+Color.cpp"
+#include "css\parser\CSSPropertyParserConsumer+ColorAdjust.cpp"
+#include "css\parser\CSSPropertyParserConsumer+ColorInterpolationMethod.cpp"
+#include "css\parser\CSSPropertyParserConsumer+Content.cpp"

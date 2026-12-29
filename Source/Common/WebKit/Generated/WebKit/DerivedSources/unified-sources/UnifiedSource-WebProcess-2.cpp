@@ -1,0 +1,8 @@
+#include "WebProcess\Databases\WebDatabaseProvider.cpp"
+#include "WebProcess\Databases\IndexedDB\WebIDBConnectionToServer.cpp"
+#include "WebProcess\Databases\IndexedDB\WebIDBConnectionToServerMessageReceiver.cpp"
+#include "WebProcess\DigitalCredentials\DigitalCredentialsCoordinator.cpp"
+#include "WebProcess\DigitalCredentials\DigitalCredentialsCoordinatorMessageReceiver.cpp"
+#include "WebProcess\EncryptedMedia\MediaKeySystemPermissionRequestManager.cpp"
+#include "WebProcess\Extensions\WebExtensionContextProxy.cpp"
+#include "WebProcess\Extensions\WebExtensionControllerProxy.cpp"

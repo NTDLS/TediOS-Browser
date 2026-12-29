@@ -1,0 +1,8 @@
+#include "dom\WheelEvent.cpp"
+#include "dom\WindowEventLoop.cpp"
+#include "dom\WindowOrWorkerGlobalScopeTrustedTypes.cpp"
+#include "dom\XMLDocument.cpp"
+#include "dom\messageports\MessagePortChannel.cpp"
+#include "dom\messageports\MessagePortChannelProvider.cpp"
+#include "dom\messageports\MessagePortChannelProviderImpl.cpp"
+#include "dom\messageports\MessagePortChannelRegistry.cpp"

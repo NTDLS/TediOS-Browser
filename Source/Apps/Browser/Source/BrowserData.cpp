@@ -196,22 +196,12 @@ bool BrowserSettings::Load(char *sError, uint uSize)
 	{
 		snprintf(sError, uSize, "%s, line %u: %s", sPath, Data.ErrorLine(), Data.ErrorText());
 	}
-	this->bPictures = Data.GetBool("pictures", true);
-	this->bStyles = Data.GetBool("styles", true);
 	const int iHistory = Data.GetInt("history", DEFAULT_HISTORY);
 	this->uHistory = (iHistory < 0) ? 0 : (iHistory > MAX_HISTORY) ? MAX_HISTORY : iHistory;
 	const char *sSearch = Data.GetText("search", DEFAULT_SEARCH);
 	CopyText(this->sSearch, sizeof(this->sSearch), sSearch);
 
-	//A name is a file or a directory next to the browser.
-	const char *sDownloads = Data.GetText("downloads", "Downloads");
-	if(sDownloads[0] && sDownloads[1] == ':')
-	{
-		CopyText(this->sDownloads, sizeof(this->sDownloads), sDownloads);
-	}
-	else{
-		AppSettings::GetPath(BROWSER_NAME, sDownloads, this->sDownloads);
-	}
+	//A name is a file next to the browser.
 	const char *sHome = Data.GetText("home", DEFAULT_HOME);
 	if(InStr("://", sHome) >= 0 || Url::Is(sHome, "about") || (sHome[0] && sHome[1] == ':'))
 	{

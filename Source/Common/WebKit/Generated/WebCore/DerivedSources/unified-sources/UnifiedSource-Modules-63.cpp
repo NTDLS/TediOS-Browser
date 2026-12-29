@@ -1,0 +1,8 @@
+#include "Modules\websockets\WebSocketExtensionDispatcher.cpp"
+#include "Modules\websockets\WebSocketExtensionParser.cpp"
+#include "Modules\websockets\WebSocketFrame.cpp"
+#include "Modules\websockets\WebSocketHandshake.cpp"
+#include "Modules\websockets\WorkerThreadableWebSocketChannel.cpp"
+#include "Modules\webtransport\DatagramByteSource.cpp"
+#include "Modules\webtransport\DatagramSink.cpp"
+#include "Modules\webtransport\DatagramSource.cpp"

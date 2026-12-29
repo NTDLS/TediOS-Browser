@@ -1,0 +1,8 @@
+#include "WebProcess\GPU\media\RemoteAudioSourceProviderManagerMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteCDMInstanceMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteCDMInstanceSessionMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteLegacyCDMSessionMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteMediaResourceLoaderProxyMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteRemoteCommandListenerMessageReceiver.cpp"
+#include "WebProcess\GPU\webrtc\LibWebRTCCodecs.cpp"
+#include "WebProcess\GPU\webrtc\RemoteVideoFrameObjectHeapProxyProcessor.cpp"

@@ -1,0 +1,8 @@
+#include "WebProcess\GPU\webrtc\SampleBufferDisplayLayer.cpp"
+#include "WebProcess\GPU\webrtc\SampleBufferDisplayLayerManager.cpp"
+#include "WebProcess\GPU\webrtc\LibWebRTCCodecsMessageReceiver.cpp"
+#include "WebProcess\GPU\webrtc\RemoteVideoFrameObjectHeapProxyProcessorMessageReceiver.cpp"
+#include "WebProcess\GPU\webrtc\SampleBufferDisplayLayerMessageReceiver.cpp"
+#include "WebProcess\Gamepad\WebGamepad.cpp"
+#include "WebProcess\Gamepad\WebGamepadProvider.cpp"
+#include "WebProcess\Geolocation\GeolocationPermissionRequestManager.cpp"

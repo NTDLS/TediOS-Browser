@@ -1,0 +1,8 @@
+#include "Modules\reporting\IntegrityPolicyViolationReportBody.cpp"
+#include "Modules\reporting\Report.cpp"
+#include "Modules\reporting\ReportBody.cpp"
+#include "Modules\reporting\ReportingObserver.cpp"
+#include "Modules\reporting\ReportingScope.cpp"
+#include "Modules\reporting\TestReportBody.cpp"
+#include "Modules\screen-wake-lock\NavigatorScreenWakeLock.cpp"
+#include "Modules\screen-wake-lock\WakeLock.cpp"

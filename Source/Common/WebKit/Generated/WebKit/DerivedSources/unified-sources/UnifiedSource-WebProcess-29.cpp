@@ -1,0 +1,8 @@
+#include "WebProcess\Storage\WebSharedWorkerObjectConnectionMessageReceiver.cpp"
+#include "WebProcess\UserContent\SharedMemoryJSBuffer.cpp"
+#include "WebProcess\UserContent\WebUserContentController.cpp"
+#include "WebProcess\UserContent\WebUserContentControllerMessageReceiver.cpp"
+#include "WebProcess\WebAuthentication\WebAuthenticatorCoordinator.cpp"
+#include "WebProcess\WebCoreSupport\RemoteWebLockRegistry.cpp"
+#include "WebProcess\WebCoreSupport\SessionStateConversion.cpp"
+#include "WebProcess\WebCoreSupport\ShareableBitmapUtilities.cpp"

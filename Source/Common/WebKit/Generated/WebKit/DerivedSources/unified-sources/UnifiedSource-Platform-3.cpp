@@ -1,0 +1,8 @@
+#include "Platform\IPC\MessageLog.cpp"
+#include "Platform\IPC\MessageReceiveQueueMap.cpp"
+#include "Platform\IPC\MessageReceiverMap.cpp"
+#include "Platform\IPC\MessageSender.cpp"
+#include "Platform\IPC\SharedBufferReference.cpp"
+#include "Platform\IPC\SharedFileHandle.cpp"
+#include "Platform\IPC\StreamClientConnection.cpp"
+#include "Platform\IPC\StreamConnectionBuffer.cpp"

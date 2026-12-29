@@ -1,0 +1,8 @@
+#include "platform\animation\AcceleratedEffectValues.cpp"
+#include "platform\animation\AcceleratedTimeline.cpp"
+#include "platform\animation\TimingFunction.cpp"
+#include "platform\animation\values\AcceleratedEffectClipPath.cpp"
+#include "platform\animation\values\AcceleratedEffectOffsetAnchor.cpp"
+#include "platform\animation\values\AcceleratedEffectOffsetDistance.cpp"
+#include "platform\animation\values\AcceleratedEffectOffsetPath.cpp"
+#include "platform\animation\values\AcceleratedEffectOffsetPosition.cpp"

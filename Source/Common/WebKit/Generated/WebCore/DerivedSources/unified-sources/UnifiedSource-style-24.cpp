@@ -1,0 +1,8 @@
+#include "style\values\fonts\StyleFontVariantNumeric.cpp"
+#include "style\values\fonts\StyleFontVariationSettings.cpp"
+#include "style\values\fonts\StyleFontWeight.cpp"
+#include "style\values\fonts\StyleFontWidth.cpp"
+#include "style\values\grid\StyleGridAutoFlow.cpp"
+#include "style\values\grid\StyleGridLineNames.cpp"
+#include "style\values\grid\StyleGridNamedLinesMap.cpp"
+#include "style\values\grid\StyleGridPosition.cpp"

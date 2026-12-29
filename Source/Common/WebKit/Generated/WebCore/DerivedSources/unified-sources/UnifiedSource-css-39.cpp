@@ -1,0 +1,8 @@
+#include "css\values\color\CSSContrastColor.cpp"
+#include "css\values\color\CSSContrastColorResolver.cpp"
+#include "css\values\color\CSSDynamicRangeLimit.cpp"
+#include "css\values\color\CSSHexColor.cpp"
+#include "css\values\color\CSSKeywordColor.cpp"
+#include "css\values\color\CSSLightDarkColor.cpp"
+#include "css\values\color\CSSPlatformColorResolutionState.cpp"
+#include "css\values\color\CSSRelativeAlphaColor.cpp"

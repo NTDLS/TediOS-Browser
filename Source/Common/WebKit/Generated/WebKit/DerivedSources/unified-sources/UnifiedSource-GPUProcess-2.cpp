@@ -1,0 +1,8 @@
+#include "GPUProcess\ShapeDetection\RemoteFaceDetector.cpp"
+#include "GPUProcess\ShapeDetection\RemoteTextDetector.cpp"
+#include "GPUProcess\ShapeDetection\ShapeDetectionObjectHeap.cpp"
+#include "GPUProcess\ShapeDetection\RemoteBarcodeDetectorMessageReceiver.cpp"
+#include "GPUProcess\ShapeDetection\RemoteFaceDetectorMessageReceiver.cpp"
+#include "GPUProcess\ShapeDetection\RemoteTextDetectorMessageReceiver.cpp"
+#include "GPUProcess\graphics\ImageBufferShareableAllocator.cpp"
+#include "GPUProcess\graphics\RemoteDisplayListRecorder.cpp"

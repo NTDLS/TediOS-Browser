@@ -1,0 +1,8 @@
+#include "Modules\webxr\XRSessionEvent.cpp"
+#include "Modules\webxr\XRSubImage.cpp"
+#include "Modules\webxr\XRWebGLBinding.cpp"
+#include "Modules\webxr\XRWebGLCubeLayerBacking.cpp"
+#include "Modules\webxr\XRWebGLCylinderLayerBacking.cpp"
+#include "Modules\webxr\XRWebGLEquirectLayerBacking.cpp"
+#include "Modules\webxr\XRWebGLLayerBacking.cpp"
+#include "Modules\webxr\XRWebGLProjectionLayerBacking.cpp"

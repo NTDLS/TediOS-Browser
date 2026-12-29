@@ -1,0 +1,8 @@
+#include "WebProcess\WebProcess.cpp"
+#include "WebProcess\WebSleepDisablerClient.cpp"
+#include "WebProcess\WebSystemSoundDelegate.cpp"
+#include "WebProcess\WebProcessMessageReceiver.cpp"
+#include "WebProcess\Automation\WebAutomationDOMWindowObserver.cpp"
+#include "WebProcess\Automation\WebAutomationSessionProxyMessageReceiver.cpp"
+#include "WebProcess\Cache\WebCacheStorageConnection.cpp"
+#include "WebProcess\Cache\WebCacheStorageProvider.cpp"

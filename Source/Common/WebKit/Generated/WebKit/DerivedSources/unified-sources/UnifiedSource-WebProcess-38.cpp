@@ -1,0 +1,8 @@
+#include "WebProcess\WebPage\WebUndoStep.cpp"
+#include "WebProcess\WebPage\DrawingAreaMessageReceiver.cpp"
+#include "WebProcess\WebPage\EventDispatcherMessageReceiver.cpp"
+#include "WebProcess\WebPage\VisitedLinkTableControllerMessageReceiver.cpp"
+#include "WebProcess\WebPage\WebFrameMessageReceiver.cpp"
+#include "WebProcess\WebPage\WebPageMessageReceiver.cpp"
+#include "WebProcess\WebPage\WebPageTestingMessageReceiver.cpp"
+#include "WebProcess\WebStorage\StorageAreaImpl.cpp"

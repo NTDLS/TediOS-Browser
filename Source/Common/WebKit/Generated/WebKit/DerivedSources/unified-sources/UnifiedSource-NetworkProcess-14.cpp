@@ -1,0 +1,8 @@
+#include "NetworkProcess\storage\StorageAreaBase.cpp"
+#include "NetworkProcess\storage\StorageAreaRegistry.cpp"
+#include "NetworkProcess\storage\NetworkStorageManagerMessageReceiver.cpp"
+#include "NetworkProcess\webrtc\NetworkMDNSRegister.cpp"
+#include "NetworkProcess\webrtc\RTCDataChannelRemoteManagerProxy.cpp"
+#include "NetworkProcess\webrtc\NetworkMDNSRegisterMessageReceiver.cpp"
+#include "NetworkProcess\webrtc\NetworkRTCMonitorMessageReceiver.cpp"
+#include "NetworkProcess\webrtc\NetworkRTCProviderMessageReceiver.cpp"

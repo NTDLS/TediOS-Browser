@@ -1,0 +1,8 @@
+#include "platform\graphics\skia\PathSkia.cpp"
+#include "platform\graphics\skia\PatternSkia.cpp"
+#include "platform\graphics\skia\ShareableBitmapSkia.cpp"
+#include "platform\graphics\skia\SkiaBackingStore.cpp"
+#include "platform\graphics\skia\SkiaCompositingLayer.cpp"
+#include "platform\graphics\skia\SkiaCompositingLayer3DRenderingContext.cpp"
+#include "platform\graphics\skia\SkiaCompositingLayerFilters.cpp"
+#include "platform\graphics\skia\SkiaCompositingLayerImageSetBatch.cpp"

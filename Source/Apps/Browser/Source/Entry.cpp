@@ -1,30 +1,38 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#ifndef _BROWSER_ENTRY_CPP_
-#define _BROWSER_ENTRY_CPP_
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    Browser: displays web pages, over HTTP and HTTPS, and from the disk. HTML with tables, forms, pictures (PNG and BMP) and
-        simple style sheets. No scripts.
+    Browser: displays web pages with WebKit, over HTTP and HTTPS, and from the disk.
         BROWSER            Displays the home page.
         BROWSER <address>  Displays this page: "example.com", "http://10.0.0.5:8080/a.html" or the path of a file.
-    Its settings, bookmarks, history and downloads are next to it, in Apps\Browser.
+    Its settings, bookmarks and history are next to it, in Apps\Browser, and cookies and the cache are in Apps\Browser\Web.
+
+    WebKit runs pages and talks to servers in processes of their own. Those are this application, too: it starts itself with
+        --web or --network.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-#include "Common/STDLib.H"
+#include <string.h>
+
 #include "Common/String.H"
 
 #include "BrowserForm.h"
 
+//Of WebKit.
+namespace WebKit {
+	int WebProcessMain(int argc, char** argv);
+	int NetworkProcessMain(int argc, char** argv);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-extern "C" int ApplicationMain(void)
+int main(int argc, char **argv)
 {
-	const char *sArguments = GetArguments();
-	char sAddress[URL_MAX];
-	if(!NextArgument(&sArguments, sAddress, sizeof(sAddress)))
+	if(argc > 1 && strcmp(argv[1], "--web") == 0)
 	{
-		sAddress[0] = '\0';
+		return WebKit::WebProcessMain(argc - 1, argv + 1);
+	}
+	if(argc > 1 && strcmp(argv[1], "--network") == 0)
+	{
+		return WebKit::NetworkProcessMain(argc - 1, argv + 1);
 	}
 
 	if(!Application::Initialize())
@@ -32,11 +40,12 @@ extern "C" int ApplicationMain(void)
 		return 1; //Not started from Desktop.
 	}
 	BrowserForm *pMain = new BrowserForm(); //Too large for the stack.
-	pMain->Start(sAddress);
-	const int iResult = Application::Run(pMain);
-	Exit(iResult); //The threads of the loader may still be waiting for a server.
-	return iResult;
+	if(!pMain->Start((argc > 1) ? argv[1] : ""))
+	{
+		MessageBox::Show(NULL, "The engine for web pages did not start.", "Browser", MB_OK, ICON_ERROR);
+		return 1;
+	}
+	return Application::Run(pMain);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-#endif

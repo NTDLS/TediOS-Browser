@@ -1,0 +1,8 @@
+#include "svg\SVGStringList.cpp"
+#include "svg\SVGStyleElement.cpp"
+#include "svg\SVGSwitchElement.cpp"
+#include "svg\SVGSymbolElement.cpp"
+#include "svg\SVGTRefElement.cpp"
+#include "svg\SVGTSpanElement.cpp"
+#include "svg\SVGTZoneImpls.cpp"
+#include "svg\SVGTests.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\MediaPlaybackTargetWirelessPlayback.cpp"
+#include "platform\graphics\MediaPlayer.cpp"
+#include "platform\graphics\MediaPlayerPrivate.cpp"
+#include "platform\graphics\MediaPlayerPrivateWirelessPlayback.cpp"
+#include "platform\graphics\MediaResourceSniffer.cpp"
+#include "platform\graphics\MediaSampleConverter.cpp"
+#include "platform\graphics\MediaSourcePrivate.cpp"
+#include "platform\graphics\MediaSourceTypeSupportedCache.cpp"

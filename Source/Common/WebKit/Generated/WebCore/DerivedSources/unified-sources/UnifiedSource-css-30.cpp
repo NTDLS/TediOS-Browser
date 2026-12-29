@@ -1,0 +1,8 @@
+#include "css\parser\MediaQueryBlockWatcher.cpp"
+#include "css\parser\MutableCSSSelector.cpp"
+#include "css\parser\SizesAttributeParser.cpp"
+#include "css\query\ContainerQuery.cpp"
+#include "css\query\ContainerQueryFeatures.cpp"
+#include "css\query\ContainerQueryParser.cpp"
+#include "css\query\GenericMediaQueryEvaluator.cpp"
+#include "css\query\GenericMediaQueryParser.cpp"

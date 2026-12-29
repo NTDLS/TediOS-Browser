@@ -1,0 +1,8 @@
+#include "platform\graphics\SystemFallbackFontCache.cpp"
+#include "platform\graphics\SystemFontDatabase.cpp"
+#include "platform\graphics\TextRun.cpp"
+#include "platform\graphics\TextTrackRepresentation.cpp"
+#include "platform\graphics\TextTransform.cpp"
+#include "platform\graphics\TrackBuffer.cpp"
+#include "platform\graphics\TrackPrivateBase.cpp"
+#include "platform\graphics\TransparencyLayerContextSwitcher.cpp"

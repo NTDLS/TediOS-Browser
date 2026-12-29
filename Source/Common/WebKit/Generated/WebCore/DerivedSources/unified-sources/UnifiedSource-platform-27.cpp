@@ -1,0 +1,8 @@
+#include "platform\graphics\DisplayRefreshMonitor.cpp"
+#include "platform\graphics\DisplayRefreshMonitorClient.cpp"
+#include "platform\graphics\DisplayRefreshMonitorManager.cpp"
+#include "platform\graphics\DisplayUpdate.cpp"
+#include "platform\graphics\DoublePoint.cpp"
+#include "platform\graphics\DoubleRect.cpp"
+#include "platform\graphics\DoubleSize.cpp"
+#include "platform\graphics\FloatLine.cpp"

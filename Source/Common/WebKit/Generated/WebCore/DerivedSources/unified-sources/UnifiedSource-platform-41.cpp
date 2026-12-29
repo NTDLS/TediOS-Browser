@@ -1,0 +1,8 @@
+#include "platform\graphics\RotationDirection.cpp"
+#include "platform\graphics\ShadowBlur.cpp"
+#include "platform\graphics\ShareableBitmap.cpp"
+#include "platform\graphics\ShareableBitmapHandle.cpp"
+#include "platform\graphics\SourceBrush.cpp"
+#include "platform\graphics\SourceBufferPrivate.cpp"
+#include "platform\graphics\SourceImage.cpp"
+#include "platform\graphics\StringTruncator.cpp"

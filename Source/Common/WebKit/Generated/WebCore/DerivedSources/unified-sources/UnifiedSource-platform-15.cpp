@@ -1,0 +1,8 @@
+#include "platform\animation\values\AcceleratedEffectOffsetRotate.cpp"
+#include "platform\animation\values\AcceleratedEffectOpacity.cpp"
+#include "platform\animation\values\AcceleratedEffectTransformOrigin.cpp"
+#include "platform\animation\values\paths\AcceleratedEffectBasicShapePath.cpp"
+#include "platform\animation\values\paths\AcceleratedEffectBoxPath.cpp"
+#include "platform\animation\values\paths\AcceleratedEffectRayPath.cpp"
+#include "platform\animation\values\paths\AcceleratedEffectReferencePath.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectBasicShape.cpp"

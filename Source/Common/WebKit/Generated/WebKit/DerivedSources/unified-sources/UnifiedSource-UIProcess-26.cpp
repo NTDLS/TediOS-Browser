@@ -1,0 +1,8 @@
+#include "UIProcess\Authentication\WebProtectionSpace.cpp"
+#include "UIProcess\Automation\WebAutomationSessionMessageReceiver.cpp"
+#include "UIProcess\Downloads\DownloadProxy.cpp"
+#include "UIProcess\Downloads\DownloadProxyMap.cpp"
+#include "UIProcess\Downloads\DownloadProxyMessageReceiver.cpp"
+#include "UIProcess\Extensions\WebExtension.cpp"
+#include "UIProcess\Extensions\WebExtensionAlarm.cpp"
+#include "UIProcess\Extensions\WebExtensionContext.cpp"

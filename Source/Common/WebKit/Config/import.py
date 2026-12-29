@@ -8,10 +8,12 @@ The build has to be configured with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON, and be c
 and Library.txt of ..\\..\\WTF and ..\\..\\JavaScriptCore.
 """
 import collections
+import filecmp
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,9 +22,19 @@ COMMON = os.path.dirname(WEBKIT)
 GENERATED = os.path.join(WEBKIT, 'Generated')
 ORIGINAL = os.path.join(WEBKIT, 'Original')
 
-# Which targets of CMake each library of TediOS has.
-LIBRARIES = {'WTF': ['bmalloc', 'WTF'], 'JavaScriptCore': ['LowLevelInterpreterLib', 'JavaScriptCore']}
-FORWARDED = ['bmalloc', 'WTF', 'JavaScriptCore']
+# Which targets of CMake each library of TediOS has, and what else it uses. In the order in which they need each other.
+LIBRARIES = {
+    'WTF': (['bmalloc', 'WTF'], []),
+    'JavaScriptCore': (['LowLevelInterpreterLib', 'JavaScriptCore'], ['WTF']),
+    'Skia': (['Skia'], ['FreeType', 'HarfBuzz', 'Png', 'Jpeg', 'Webp', 'OpenGL']),
+    'PAL': (['PAL'], ['JavaScriptCore', 'WTF', 'OpenSSL', 'Curl', 'Libxml2']),
+    'WebCore': (['WebCore'], ['PAL', 'JavaScriptCore', 'WTF', 'Skia', 'OpenGL', 'FreeType', 'HarfBuzz', 'Png', 'Jpeg', 'Webp', 'Libxml2',
+        'Libxslt', 'Woff2', 'Brotli', 'Curl', 'OpenSSL']),
+    'WebKit': (['WebKit'], ['WebCore', 'PAL', 'JavaScriptCore', 'WTF', 'Skia', 'OpenGL', 'FreeType', 'HarfBuzz', 'Libxml2', 'Curl', 'OpenSSL']),
+}
+FORWARDED = ['bmalloc', 'WTF', 'JavaScriptCore', 'PAL', 'Skia', 'WebCore', 'WebKit']
+# Headers of libraries of TediOS that have no user-include.
+SYSTEM_HEADERS = ['Zlib', 'SQLite', 'Psl\\Original']
 
 
 def norm(path):
@@ -33,34 +45,49 @@ def below(path, directory):
     return norm(path).startswith(norm(directory) + os.sep)
 
 
+# What this run has made. A file that has not changed is not written again, so that only what did change is compiled.
+MADE = set()
+
+
 def write(path, text):
+    MADE.add(norm(path))
+    data = text.replace('\n', '\r\n').encode()
+    if os.path.isfile(path):
+        with open(path, 'rb') as file:
+            if file.read() == data:
+                return
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w', newline='\r\n') as file:
-        file.write(text)
+    with open(path, 'wb') as file:
+        file.write(data)
 
 
 def copy(source, target):
+    MADE.add(norm(target))
+    if os.path.isfile(target) and filecmp.cmp(source, target, shallow=False):
+        return
     os.makedirs(os.path.dirname(target), exist_ok=True)
     shutil.copyfile(source, target)
 
 
-def dependencies(build):
-    """All files that the compiler has read, from the .d files of the build."""
-    found = set()
-    for directory, _, names in os.walk(os.path.join(build, 'Source')):
+def delete_others(directory):
+    """Deletes what an earlier run has made and this one has not."""
+    for parent, _, names in os.walk(directory, topdown=False):
         for name in names:
-            if not name.endswith('.d'):
-                continue
-            with open(os.path.join(directory, name), errors='replace') as file:
-                text = file.read().replace('\\\r\n', ' ').replace('\\\n', ' ')
-            for line in text.splitlines():
-                _, separator, files = line.partition(': ')
-                if not separator:
-                    continue
-                for path in re.split(r'(?<!\\) +', files.strip()):
-                    path = path.replace('\\ ', ' ')
-                    if path and os.path.isfile(path):
-                        found.add(os.path.abspath(path))
+            if norm(os.path.join(parent, name)) not in MADE:
+                os.remove(os.path.join(parent, name))
+        if not os.listdir(parent):
+            os.rmdir(parent)
+
+
+def dependencies(build):
+    """All files that the compiler has read, which ninja remembers."""
+    output = subprocess.run(['ninja', '-C', build, '-t', 'deps'], check=True, capture_output=True, text=True).stdout
+    found = set()
+    for line in output.splitlines():
+        if line.startswith('    '):
+            path = os.path.join(build, line.strip())
+            if os.path.isfile(path):
+                found.add(os.path.abspath(path))
     return found
 
 
@@ -73,6 +100,7 @@ def main(source, build):
     targets = collections.defaultdict(list)
     includes = collections.defaultdict(list)
     defines = collections.defaultdict(list)
+    machine = {}
     for entry in commands:
         match = re.search(r'CMakeFiles[\\/]([\w.]+)\.dir', entry['command'])
         if not match:
@@ -81,6 +109,8 @@ def main(source, build):
         path = os.path.abspath(entry['file'])
         if not path.endswith('cmake_pch.hxx.cxx'):
             targets[target].append(path)
+            # Instructions of newer processors are only for single files, which check for them first.
+            machine[path] = ''.join(' ' + flag for flag in re.findall(r' (-m(?:avx|f16c|fma|sse|bmi|popcnt)[\w.-]*)', entry['command']))
         for define in re.findall(r'(?<= )-D(\S+)', entry['command']):
             if define not in defines[target]:
                 defines[target].append(define)
@@ -89,18 +119,19 @@ def main(source, build):
                 includes[target].append(directory)
 
     files = dependencies(build)
-    for target in LIBRARIES['WTF'] + LIBRARIES['JavaScriptCore'] + ['jsc']:
-        files.update(targets[target])
+    for parts, _ in LIBRARIES.values():
+        for target in parts:
+            files.update(targets[target])
+    files.update(targets['jsc'])
     if not any(below(path, source) for path in files):
         sys.exit('The build has no dependency files of this source tree.')
 
-    shutil.rmtree(GENERATED, ignore_errors=True)
 
     # The names of the sources of WebKit, for the headers that CMake has copied.
     named = collections.defaultdict(list)
     for directory, _, names in os.walk(os.path.join(source, 'Source')):
         for name in names:
-            named[name].append(os.path.join(directory, name))
+            named[name.lower()].append(os.path.join(directory, name))
 
     def place(path):
         """Where a file of the source tree or of the build goes."""
@@ -115,7 +146,7 @@ def main(source, build):
             return real
         with open(path, 'rb') as file:
             content = file.read()
-        candidates = named[os.path.basename(path)] + [other for other in files
+        candidates = named[os.path.basename(path).lower()] + [other for other in files
             if os.path.basename(other) == os.path.basename(path) and 'DerivedSources' in other]
         for candidate in candidates:
             with open(candidate, 'rb') as file:
@@ -127,7 +158,8 @@ def main(source, build):
     # Each header that CMake offers under <name/header.h> gets one that includes the real file.
     for name in FORWARDED:
         for kind in ('Headers', 'PrivateHeaders'):
-            for directory, _, names in os.walk(os.path.join(build, name, kind)):
+            # Some are links to whole directories, those of Skia.
+            for directory, _, names in os.walk(os.path.join(build, name, kind), followlinks=True):
                 for header in names:
                     path = os.path.join(directory, header)
                     real = real_file(path)
@@ -139,6 +171,9 @@ def main(source, build):
     for path in wanted:
         if not path.endswith('.hxx'):
             copy(path, place(path))
+
+    delete_others(GENERATED)
+    delete_others(ORIGINAL)
 
     def directory_of_tedios(path, library):
         """An include directory of CMake as Library.txt names it, None if it is not needed."""
@@ -170,27 +205,41 @@ def main(source, build):
         text += [''] + lines
         for target in sources_of:
             text.append('')
-            options = ''.join(' -D' + define for define in defines[target] if define != '__TediOS__')
+            options = ''
+            for define in defines[target]:
+                if define == '__TediOS__' or define == '__TediOS__=1':
+                    continue
+                if '"' in define:
+                    text.append('define ' + define.replace('\\"', '"'))
+                else:
+                    options += ' -D' + define
             for path in sorted(targets[target], key=norm):
-                text.append('source %s%s' % (os.path.relpath(place(path), os.path.join(COMMON, name)), options))
+                text.append('source %s%s%s' % (os.path.relpath(place(path), os.path.join(COMMON, name)), options, machine[path]))
         write(os.path.join(COMMON, name, 'Library.txt'), '\n'.join(text) + '\n')
 
-    common = ['separate', 'archive', 'uses LibStdCxx', 'uses Newlib', 'uses ICU']
     flags = ['-ffunction-sections', '-fdata-sections', '-fno-strict-aliasing', '-fwrapv', '-fno-finite-loops', '-fno-exceptions',
         '-ffp-contract=off', '-O3', '-w', '-Wa,-mrelax-relocations=no']
-    cpp_flags = ['-std=c++23', '-fno-rtti', '-fcoroutines']
-    # For the files of the libraries. What is user-... is for the applications.
-    common += [''] + ['option ' + option for option in flags] + ['cpp-option ' + option for option in cpp_flags]
+    # LibStdCxx turns exceptions on for C++, and the options of a library come after its own.
+    cpp_flags = ['-std=c++23', '-fno-rtti', '-fcoroutines', '-fno-exceptions']
     # The applications that use WebKit need the same settings for its headers.
-    both = ['user-option -D%s' % define for define in ('BUILDING_JSCONLY__', 'BUILDING_WEBKIT=1', 'BUILDING_WITH_CMAKE=1',
+    both = ['user-option -D%s' % define for define in ('BUILDING_TEDIOS__=1', 'BUILDING_WEBKIT=1', 'BUILDING_WITH_CMAKE=1',
         'HAVE_CONFIG_H=1', 'PAS_BMALLOC=1', '_GNU_SOURCE')]
     both += ['user-option ' + option for option in flags + ['-DNDEBUG']] + ['user-cpp-option ' + option for option in cpp_flags]
+    system = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(COMMON))), 'TediOS-System', 'Source', 'Common')
 
-    library('WTF', ['# bmalloc and WTF of WebKit. Made by ..\\WebKit\\Config\\import.py, see ..\\WebKit\\README.txt.'] + common,
-        LIBRARIES['WTF'], both + ['user-option -DSTATICALLY_LINKED_WITH_WTF', 'user-option -DSTATICALLY_LINKED_WITH_bmalloc'])
-    library('JavaScriptCore', ['# JavaScriptCore of WebKit, without a compiler to machine code. Made by ..\\WebKit\\Config\\import.py, see',
-        '# ..\\WebKit\\README.txt.'] + common + ['uses WTF'], LIBRARIES['JavaScriptCore'],
-        ['user-option -DSTATICALLY_LINKED_WITH_JavaScriptCore'])
+    for name, (parts, uses) in LIBRARIES.items():
+        header = ['# %s of WebKit. Made by ..\\WebKit\\Config\\import.py, see ..\\WebKit\\README.txt.' % ' and '.join(parts),
+            'separate', 'archive', 'uses LibStdCxx', 'uses Newlib', 'uses ICU'] + ['uses ' + used for used in uses]
+        # For the files of the library. What is user-... is for the applications.
+        header += [''] + ['option ' + option for option in flags] + ['cpp-option ' + option for option in cpp_flags]
+        if name in ('PAL', 'WebCore', 'WebKit'):
+            header += ['include ' + os.path.relpath(os.path.join(system, directory), os.path.join(COMMON, name)) for directory in SYSTEM_HEADERS]
+        lines = ['user-option -DSTATICALLY_LINKED_WITH_' + part for part in parts if part not in ('Skia', 'LowLevelInterpreterLib')]
+        if name == 'Skia':
+            lines = ['user-option -D' + define for define in defines['Skia'] if define.startswith('SK_') and '"' not in define]
+        elif name == 'WTF':
+            lines = both + lines
+        library(name, header, parts, lines)
     print('%d files, %d sources of jsc: %s' % (len(wanted), len(targets['jsc']), ', '.join(targets['jsc'])))
 
 

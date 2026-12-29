@@ -1,0 +1,8 @@
+#include "platform\graphics\skia\SkiaCompositingLayerOverlapRegions.cpp"
+#include "platform\graphics\skia\SkiaGPUAtlas.cpp"
+#include "platform\graphics\skia\SkiaHarfBuzzFont.cpp"
+#include "platform\graphics\skia\SkiaHarfBuzzFontCache.cpp"
+#include "platform\graphics\skia\SkiaImageAtlasLayout.cpp"
+#include "platform\graphics\skia\SkiaImageAtlasLayoutBuilder.cpp"
+#include "platform\graphics\skia\SkiaPaintingEngine.cpp"
+#include "platform\graphics\skia\SkiaRecordingResult.cpp"

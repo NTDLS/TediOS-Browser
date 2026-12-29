@@ -1,0 +1,51 @@
+# PAL of WebKit. Made by ..\WebKit\Config\import.py, see ..\WebKit\README.txt.
+separate
+archive
+uses LibStdCxx
+uses Newlib
+uses ICU
+uses JavaScriptCore
+uses WTF
+uses OpenSSL
+uses Curl
+uses Libxml2
+
+option -ffunction-sections
+option -fdata-sections
+option -fno-strict-aliasing
+option -fwrapv
+option -fno-finite-loops
+option -fno-exceptions
+option -ffp-contract=off
+option -O3
+option -w
+option -Wa,-mrelax-relocations=no
+cpp-option -std=c++23
+cpp-option -fno-rtti
+cpp-option -fcoroutines
+cpp-option -fno-exceptions
+include ..\..\..\..\TediOS-System\Source\Common\Zlib
+include ..\..\..\..\TediOS-System\Source\Common\SQLite
+include ..\..\..\..\TediOS-System\Source\Common\Psl\Original
+
+user-include ..\WebKit\Generated
+user-include ..\WebKit\Generated\PAL\DerivedSources
+user-include ..\WebKit\Original\Source\WebCore\PAL
+user-include ..\WebKit\Original\Source\WebCore\PAL\pal
+user-include ..\WebKit\Original\Source\WebCore\PAL\pal\crypto
+user-include ..\WebKit\Original\Source\WebCore\PAL\pal\system
+user-include ..\WebKit\Original\Source\WebCore\PAL\pal\text
+user-include ..\WebKit\Generated\Include\WTF\Headers
+user-include ..\WebKit\Generated\Include\bmalloc\Headers
+user-include ..\WebKit\Generated\Include\bmalloc\PrivateHeaders
+
+user-option -DSTATICALLY_LINKED_WITH_PAL
+
+source ..\WebKit\Original\Source\WebCore\PAL\pal\crypto\openssl\CryptoDigestOpenSSL.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Original\Source\WebCore\PAL\pal\system\ClockGeneric.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Original\Source\WebCore\PAL\pal\system\Sound.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Original\Source\WebCore\PAL\pal\text\KillRing.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Generated\PAL\DerivedSources\unified-sources\UnifiedSource-root-1.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Generated\PAL\DerivedSources\unified-sources\UnifiedSource-system-1.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Generated\PAL\DerivedSources\unified-sources\UnifiedSource-text-1.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG
+source ..\WebKit\Generated\PAL\DerivedSources\unified-sources\UnifiedSource-text-2.cpp -DBUILDING_PAL -DBUILDING_TEDIOS__=1 -DBUILDING_WEBKIT=1 -DBUILDING_WITH_CMAKE=1 -DHAVE_CONFIG_H=1 -DPAS_BMALLOC=1 -DSK_BUILD_FOR_UNIX -DSK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION -DSTATICALLY_LINKED_WITH_WTF -DSTATICALLY_LINKED_WITH_bmalloc -D_GLIBCXX_ASSERTIONS=1 -D_GNU_SOURCE -DNDEBUG

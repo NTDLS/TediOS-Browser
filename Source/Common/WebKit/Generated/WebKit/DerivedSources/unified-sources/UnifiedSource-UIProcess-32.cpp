@@ -1,0 +1,8 @@
+#include "UIProcess\Media\RemoteMediaSessionProxy.cpp"
+#include "UIProcess\Media\RemoteMediaSessionCoordinatorProxyMessageReceiver.cpp"
+#include "UIProcess\Media\RemoteMediaSessionManagerProxyMessageReceiver.cpp"
+#include "UIProcess\Model\ModelProcessProxy.cpp"
+#include "UIProcess\Model\ModelProcessProxyMessageReceiver.cpp"
+#include "UIProcess\Network\NetworkProcessProxy.cpp"
+#include "UIProcess\Network\NetworkProcessProxyMessageReceiver.cpp"
+#include "UIProcess\Notifications\ServiceWorkerNotificationHandler.cpp"

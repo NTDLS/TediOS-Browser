@@ -1,0 +1,8 @@
+#include "platform\VideoDecoder.cpp"
+#include "platform\VideoEncoder.cpp"
+#include "platform\VideoFrame.cpp"
+#include "platform\VideoPixelFormat.cpp"
+#include "platform\WebCoreMainThread.cpp"
+#include "platform\WebCorePersistentCoders.cpp"
+#include "platform\Widget.cpp"
+#include "platform\animation\AcceleratedEffect.cpp"

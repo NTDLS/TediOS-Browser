@@ -1,0 +1,5 @@
+#include "NetworkProcess\webrtc\RTCDataChannelRemoteManagerProxyMessageReceiver.cpp"
+#include "NetworkProcess\webrtc\rice\RiceBackendMessageReceiver.cpp"
+#include "NetworkProcess\webtransport\NetworkTransportSession.cpp"
+#include "NetworkProcess\webtransport\NetworkTransportStream.cpp"
+#include "NetworkProcess\webtransport\NetworkTransportSessionMessageReceiver.cpp"

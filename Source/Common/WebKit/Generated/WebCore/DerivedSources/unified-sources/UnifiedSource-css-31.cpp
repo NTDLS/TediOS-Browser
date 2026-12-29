@@ -1,0 +1,8 @@
+#include "css\query\GenericMediaQuerySerialization.cpp"
+#include "css\query\MediaQueryEvaluator.cpp"
+#include "css\query\MediaQueryFeatures.cpp"
+#include "css\query\MediaQueryParser.cpp"
+#include "css\typedom\CSSNumericFactory.cpp"
+#include "css\typedom\CSSNumericValue.cpp"
+#include "css\typedom\CSSOMKeywordValue.cpp"
+#include "css\typedom\CSSOMVariableReferenceValue.cpp"

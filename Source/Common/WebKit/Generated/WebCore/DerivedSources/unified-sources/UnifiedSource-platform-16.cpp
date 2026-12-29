@@ -1,0 +1,8 @@
+#include "platform\animation\values\shapes\AcceleratedEffectCircleFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectEllipseFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectInsetFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectPathFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectPolygonFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectRayFunction.cpp"
+#include "platform\animation\values\shapes\AcceleratedEffectShapeFunction.cpp"
+#include "platform\audio\AudioBus.cpp"

@@ -1,0 +1,8 @@
+#include "page\RemoteDOMWindow.cpp"
+#include "page\RemoteFrame.cpp"
+#include "page\RemoteFrameGeometryTransformer.cpp"
+#include "page\RemoteFrameLayoutInfo.cpp"
+#include "page\RemoteFrameView.cpp"
+#include "page\RenderingUpdateScheduler.cpp"
+#include "page\ResizeObservation.cpp"
+#include "page\ResizeObserver.cpp"

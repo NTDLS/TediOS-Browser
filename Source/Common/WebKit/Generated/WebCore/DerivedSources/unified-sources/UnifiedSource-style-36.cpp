@@ -1,0 +1,8 @@
+#include "style\values\shapes\StyleShapeFunction.cpp"
+#include "style\values\shapes\StyleShapeOutside.cpp"
+#include "style\values\shapes\StyleXywhFunction.cpp"
+#include "style\values\size-adjust\StyleTextSizeAdjust.cpp"
+#include "style\values\sizing\StyleAspectRatio.cpp"
+#include "style\values\sizing\StyleContainIntrinsicSize.cpp"
+#include "style\values\sizing\StylePreferredSize.cpp"
+#include "style\values\speech\StyleSpeakAs.cpp"

@@ -1,0 +1,8 @@
+#include "UIProcess\API\APIProcessPoolConfiguration.cpp"
+#include "UIProcess\API\APIScriptMessage.cpp"
+#include "UIProcess\API\APISerializedNode.cpp"
+#include "UIProcess\API\APISessionState.cpp"
+#include "UIProcess\API\APITargetedElementInfo.cpp"
+#include "UIProcess\API\APITargetedElementRequest.cpp"
+#include "UIProcess\API\APITextRun.cpp"
+#include "UIProcess\API\APIUIClient.cpp"

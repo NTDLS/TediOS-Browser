@@ -1,0 +1,8 @@
+#include "Platform\IPC\Connection.cpp"
+#include "Platform\IPC\DaemonConnection.cpp"
+#include "Platform\IPC\DaemonDecoder.cpp"
+#include "Platform\IPC\DaemonEncoder.cpp"
+#include "Platform\IPC\Decoder.cpp"
+#include "Platform\IPC\Encoder.cpp"
+#include "Platform\IPC\IPCUtilities.cpp"
+#include "Platform\IPC\JSIPCBinding.cpp"

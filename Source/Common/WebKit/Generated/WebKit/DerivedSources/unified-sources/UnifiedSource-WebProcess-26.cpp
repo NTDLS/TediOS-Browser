@@ -1,0 +1,8 @@
+#include "WebProcess\Network\webrtc\LibWebRTCNetworkMessageReceiver.cpp"
+#include "WebProcess\Network\webrtc\RTCDataChannelRemoteManagerMessageReceiver.cpp"
+#include "WebProcess\Network\webrtc\WebRTCMonitorMessageReceiver.cpp"
+#include "WebProcess\Network\webrtc\WebRTCResolverMessageReceiver.cpp"
+#include "WebProcess\Network\webrtc\rice\RiceBackendProxyMessageReceiver.cpp"
+#include "WebProcess\Notifications\NotificationPermissionRequestManager.cpp"
+#include "WebProcess\Notifications\WebNotificationManager.cpp"
+#include "WebProcess\Notifications\WebNotificationManagerMessageReceiver.cpp"

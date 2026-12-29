@@ -1,0 +1,8 @@
+#include "Modules\speech\SpeechSynthesisEvent.cpp"
+#include "Modules\speech\SpeechSynthesisUtterance.cpp"
+#include "Modules\speech\SpeechSynthesisVoice.cpp"
+#include "Modules\storage\StorageManager.cpp"
+#include "Modules\storage\WorkerStorageConnection.cpp"
+#include "Modules\streams\ByteLengthQueuingStrategy.cpp"
+#include "Modules\streams\ReadableByteStreamController.cpp"
+#include "Modules\streams\ReadableStream.cpp"

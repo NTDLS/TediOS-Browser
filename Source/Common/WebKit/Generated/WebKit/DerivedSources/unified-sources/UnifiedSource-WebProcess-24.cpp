@@ -1,0 +1,8 @@
+#include "WebProcess\Network\NetworkProcessConnectionMessageReceiver.cpp"
+#include "WebProcess\Network\WebResourceLoaderMessageReceiver.cpp"
+#include "WebProcess\Network\WebSocketChannelMessageReceiver.cpp"
+#include "WebProcess\Network\WebTransportSessionMessageReceiver.cpp"
+#include "WebProcess\Network\webrtc\LibWebRTCDnsResolverFactory.cpp"
+#include "WebProcess\Network\webrtc\LibWebRTCNetwork.cpp"
+#include "WebProcess\Network\webrtc\LibWebRTCNetworkManager.cpp"
+#include "WebProcess\Network\webrtc\LibWebRTCProvider.cpp"

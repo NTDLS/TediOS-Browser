@@ -1,0 +1,6 @@
+#include "ModelProcess\ModelConnectionToWebProcess.cpp"
+#include "ModelProcess\ModelProcess.cpp"
+#include "ModelProcess\ModelProcessModelPlayerManagerProxy.cpp"
+#include "ModelProcess\ModelConnectionToWebProcessMessageReceiver.cpp"
+#include "ModelProcess\ModelProcessMessageReceiver.cpp"
+#include "ModelProcess\ModelProcessModelPlayerManagerProxyMessageReceiver.cpp"

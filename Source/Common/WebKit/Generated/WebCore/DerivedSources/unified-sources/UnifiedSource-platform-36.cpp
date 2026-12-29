@@ -1,0 +1,8 @@
+#include "platform\graphics\IntRect.cpp"
+#include "platform\graphics\IntSize.cpp"
+#include "platform\graphics\LayoutPoint.cpp"
+#include "platform\graphics\LayoutRect.cpp"
+#include "platform\graphics\LayoutRoundedRect.cpp"
+#include "platform\graphics\LayoutSize.cpp"
+#include "platform\graphics\MIMESniffer.cpp"
+#include "platform\graphics\MIMETypeCache.cpp"

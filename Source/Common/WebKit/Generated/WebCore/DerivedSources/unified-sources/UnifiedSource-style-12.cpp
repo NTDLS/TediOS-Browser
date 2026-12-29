@@ -1,0 +1,8 @@
+#include "style\computed\data\StyleSVGMarkerResourceData.cpp"
+#include "style\computed\data\StyleSVGNonInheritedMiscData.cpp"
+#include "style\computed\data\StyleSVGShadowData.cpp"
+#include "style\computed\data\StyleSVGStopData.cpp"
+#include "style\computed\data\StyleSVGStrokeData.cpp"
+#include "style\computed\data\StyleSurroundData.cpp"
+#include "style\computed\data\StyleTransformData.cpp"
+#include "style\computed\data\StyleVisitedLinkColorData.cpp"

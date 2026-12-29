@@ -1,0 +1,8 @@
+#include "style\values\color\StyleRelativeAlphaColor.cpp"
+#include "style\values\color\StyleResolvedColor.cpp"
+#include "style\values\color-adjust\StyleColorScheme.cpp"
+#include "style\values\contain\StyleContain.cpp"
+#include "style\values\contain\StyleContainerType.cpp"
+#include "style\values\content\StyleContent.cpp"
+#include "style\values\content\StyleQuotes.cpp"
+#include "style\values\counter-styles\StyleCounterStyle.cpp"

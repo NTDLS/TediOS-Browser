@@ -1,0 +1,8 @@
+#include "UIProcess\MediaKeySystemPermissionRequestManagerProxy.cpp"
+#include "UIProcess\MediaKeySystemPermissionRequestProxy.cpp"
+#include "UIProcess\OverrideLanguages.cpp"
+#include "UIProcess\PageClient.cpp"
+#include "UIProcess\PageLoadState.cpp"
+#include "UIProcess\ProcessActivityGroup.cpp"
+#include "UIProcess\ProcessAssertion.cpp"
+#include "UIProcess\ProcessThrottler.cpp"

@@ -1,0 +1,5 @@
+#include "text\TextCodecUTF8.cpp"
+#include "text\TextCodecUserDefined.cpp"
+#include "text\TextEncoding.cpp"
+#include "text\TextEncodingDetectorICU.cpp"
+#include "text\TextEncodingRegistry.cpp"

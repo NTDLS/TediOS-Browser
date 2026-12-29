@@ -1,0 +1,8 @@
+#include "style\StyleCustomPropertyRegistry.cpp"
+#include "style\StyleDifference.cpp"
+#include "style\StyleDocumentScope.cpp"
+#include "style\StyleExtractor.cpp"
+#include "style\StyleFontSizeFunctions.cpp"
+#include "style\StyleInterpolation.cpp"
+#include "style\StyleInvalidator.cpp"
+#include "style\StyleLocalPropertyRegistry.cpp"

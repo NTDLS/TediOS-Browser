@@ -1,0 +1,8 @@
+#include "style\values\svg\StyleSVGBaselineShift.cpp"
+#include "style\values\svg\StyleSVGGlyphOrientationVertical.cpp"
+#include "style\values\svg\StyleSVGPaint.cpp"
+#include "style\values\svg\StyleSVGPaintOrder.cpp"
+#include "style\values\svg\StyleSVGPathData.cpp"
+#include "style\values\svg\StyleSVGStrokeDasharray.cpp"
+#include "style\values\svg\StyleSVGStrokeDashoffset.cpp"
+#include "style\values\text\StyleHangingPunctuation.cpp"

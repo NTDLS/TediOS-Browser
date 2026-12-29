@@ -1,0 +1,8 @@
+#include "Platform\EditingRangeClamping.cpp"
+#include "Platform\LogClient.cpp"
+#include "Platform\LogInitialization.cpp"
+#include "Platform\Logging.cpp"
+#include "Platform\Module.cpp"
+#include "Platform\IPC\DaemonCoders.cpp"
+#include "Platform\IPC\FormDataReference.cpp"
+#include "Platform\IPC\ArgumentCoders.cpp"

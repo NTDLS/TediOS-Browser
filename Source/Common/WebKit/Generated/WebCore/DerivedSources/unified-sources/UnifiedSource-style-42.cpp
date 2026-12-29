@@ -1,0 +1,8 @@
+#include "style\values\transitions\StyleSingleTransitionProperty.cpp"
+#include "style\values\transitions\StyleTransition.cpp"
+#include "style\values\ui\StyleAccentColor.cpp"
+#include "style\values\ui\StyleCaretColor.cpp"
+#include "style\values\ui\StyleCursor.cpp"
+#include "style\values\ui\StyleResize.cpp"
+#include "style\values\view-transitions\StyleViewTransitionName.cpp"
+#include "style\values\will-change\StyleWillChange.cpp"

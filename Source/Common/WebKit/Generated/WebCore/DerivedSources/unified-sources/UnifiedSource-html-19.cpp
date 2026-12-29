@@ -1,0 +1,8 @@
+#include "html\NavigatorUserActivation.cpp"
+#include "html\NumberInputType.cpp"
+#include "html\OffscreenCanvas.cpp"
+#include "html\Origin.cpp"
+#include "html\PDFJSDocument.cpp"
+#include "html\PasswordInputType.cpp"
+#include "html\PermissionsPolicy.cpp"
+#include "html\PluginDocument.cpp"

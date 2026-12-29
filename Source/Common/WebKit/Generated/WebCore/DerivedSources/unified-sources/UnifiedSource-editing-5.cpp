@@ -1,0 +1,8 @@
+#include "editing\InsertParagraphSeparatorCommand.cpp"
+#include "editing\InsertTextCommand.cpp"
+#include "editing\MarkupAccumulator.cpp"
+#include "editing\MergeIdenticalElementsCommand.cpp"
+#include "editing\ModifySelectionListLevel.cpp"
+#include "editing\MoveSelectionCommand.cpp"
+#include "editing\RemoveFormatCommand.cpp"
+#include "editing\RemoveNodeCommand.cpp"

@@ -1,0 +1,8 @@
+#include "css\values\non-standard\CSSWebkitBoxReflect.cpp"
+#include "css\values\primitives\CSSCustomIdent.cpp"
+#include "css\values\primitives\CSSKeyword.cpp"
+#include "css\values\primitives\CSSPosition.cpp"
+#include "css\values\primitives\CSSPrimitiveNumericCategory.cpp"
+#include "css\values\primitives\CSSPrimitiveNumericTypes+Canonicalization.cpp"
+#include "css\values\primitives\CSSPrimitiveNumericTypes+ComputedStyleDependencies.cpp"
+#include "css\values\primitives\CSSPrimitiveNumericTypes+Serialization.cpp"

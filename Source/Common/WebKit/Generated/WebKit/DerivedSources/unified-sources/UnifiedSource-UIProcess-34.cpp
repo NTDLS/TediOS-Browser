@@ -1,0 +1,8 @@
+#include "UIProcess\WebAuthentication\WebAuthenticationRequestData.cpp"
+#include "UIProcess\WebAuthentication\WebAuthenticatorCoordinatorProxy.cpp"
+#include "UIProcess\WebAuthentication\Mock\MockAuthenticatorManager.cpp"
+#include "UIProcess\WebAuthentication\Mock\MockHidConnection.cpp"
+#include "UIProcess\WebAuthentication\Mock\MockHidService.cpp"
+#include "UIProcess\WebAuthentication\fido\CtapNfcDriver.cpp"
+#include "UIProcess\WebAuthentication\fido\FidoAuthenticator.cpp"
+#include "UIProcess\WebAuthentication\fido\FidoService.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\skia\SkiaReplayAtlas.cpp"
+#include "platform\graphics\skia\SkiaReplayCanvas.cpp"
+#include "platform\graphics\skia\SkiaSerializedImageBuffer.cpp"
+#include "platform\graphics\skia\SkiaSystemFallbackFontCache.cpp"
+#include "platform\graphics\skia\SkiaTextureAtlasPacker.cpp"
+#include "platform\graphics\skia\SkiaUtilities.cpp"
+#include "platform\graphics\skia\TransformationMatrixSkia.cpp"
+#include "platform\graphics\transforms\AffineTransform.cpp"

@@ -1,0 +1,8 @@
+#include "MathMLElementFactory.cpp"
+#include "SVGElementFactory.cpp"
+#include "StyleBuilderGenerated.cpp"
+#include "StyleChangedAnimatablePropertiesGenerated.cpp"
+#include "StyleComputedStyleProperties.cpp"
+#include "StyleExtractorGenerated.cpp"
+#include "StyleInterpolationWrapperMap.cpp"
+#include "StylePropertyShorthandFunctions.cpp"

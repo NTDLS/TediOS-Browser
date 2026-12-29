@@ -1,0 +1,8 @@
+#include "WebProcess\GPU\media\RemoteVideoFrameProxy.cpp"
+#include "WebProcess\GPU\media\TextTrackPrivateRemote.cpp"
+#include "WebProcess\GPU\media\VideoTrackPrivateRemote.cpp"
+#include "WebProcess\GPU\media\WebMediaStrategy.cpp"
+#include "WebProcess\GPU\media\AudioVideoRendererRemoteMessageReceiverMessageReceiver.cpp"
+#include "WebProcess\GPU\media\MediaPlayerPrivateRemoteMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteAudioHardwareListenerMessageReceiver.cpp"
+#include "WebProcess\GPU\media\RemoteAudioSessionMessageReceiver.cpp"

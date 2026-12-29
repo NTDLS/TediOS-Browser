@@ -1,0 +1,8 @@
+#include "UIProcess\SuspendedPageProxy.cpp"
+#include "UIProcess\SystemPreviewController.cpp"
+#include "UIProcess\TextChecker.cpp"
+#include "UIProcess\TextCheckerCompletion.cpp"
+#include "UIProcess\TextExtractionAssertionScope.cpp"
+#include "UIProcess\TextExtractionCache.cpp"
+#include "UIProcess\UIProcessLogInitialization.cpp"
+#include "UIProcess\UserMediaPermissionCheckProxy.cpp"

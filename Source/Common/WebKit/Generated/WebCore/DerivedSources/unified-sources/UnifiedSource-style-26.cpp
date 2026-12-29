@@ -1,0 +1,8 @@
+#include "style\values\images\StyleImageOrientation.cpp"
+#include "style\values\images\StyleImageWrapper.cpp"
+#include "style\values\images\StyleObjectViewBox.cpp"
+#include "style\values\images\kinds\StyleCachedImage.cpp"
+#include "style\values\images\kinds\StyleCanvasImage.cpp"
+#include "style\values\images\kinds\StyleColorImage.cpp"
+#include "style\values\images\kinds\StyleCrossfadeImage.cpp"
+#include "style\values\images\kinds\StyleCursorImage.cpp"

@@ -1,0 +1,8 @@
+#include "WebProcess\Inspector\UIProcessForwardingFrontendChannel.cpp"
+#include "WebProcess\Inspector\WasmDebuggerDispatcher.cpp"
+#include "WebProcess\Inspector\WebInspectorBackend.cpp"
+#include "WebProcess\Inspector\WebInspectorBackendClient.cpp"
+#include "WebProcess\Inspector\WebInspectorInterruptDispatcher.cpp"
+#include "WebProcess\Inspector\WebInspectorUI.cpp"
+#include "WebProcess\Inspector\WebInspectorUIExtensionController.cpp"
+#include "WebProcess\Inspector\RemoteWebInspectorUIMessageReceiver.cpp"

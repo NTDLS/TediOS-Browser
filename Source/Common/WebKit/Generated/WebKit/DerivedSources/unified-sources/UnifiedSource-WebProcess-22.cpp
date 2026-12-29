@@ -1,0 +1,8 @@
+#include "WebProcess\MediaStream\MediaDeviceSandboxExtensions.cpp"
+#include "WebProcess\MediaStream\UserMediaPermissionRequestManager.cpp"
+#include "WebProcess\Model\ModelProcessConnection.cpp"
+#include "WebProcess\Model\ModelProcessModelPlayer.cpp"
+#include "WebProcess\Model\ModelProcessModelPlayerManager.cpp"
+#include "WebProcess\Model\ModelProcessModelPlayerTransformState.cpp"
+#include "WebProcess\Model\WebModelPlayerProvider.cpp"
+#include "WebProcess\Model\ModelProcessConnectionMessageReceiver.cpp"

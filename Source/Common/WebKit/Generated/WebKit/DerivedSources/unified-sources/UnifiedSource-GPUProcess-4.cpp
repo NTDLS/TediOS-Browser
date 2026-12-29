@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\RemoteSnapshot.cpp"
+#include "GPUProcess\graphics\RemoteSnapshotRecorder.cpp"
+#include "GPUProcess\graphics\ScopedRenderingResourcesRequest.cpp"
+#include "GPUProcess\graphics\ScopedWebGLRenderingResourcesRequest.cpp"
+#include "GPUProcess\graphics\ShareablePixelBuffer.cpp"
+#include "GPUProcess\graphics\RemoteGraphicsContextGLMessageReceiver.cpp"
+#include "GPUProcess\graphics\RemoteGraphicsContextMessageReceiver.cpp"
+#include "GPUProcess\graphics\RemoteImageBufferMessageReceiver.cpp"

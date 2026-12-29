@@ -1,0 +1,8 @@
+#include "NetworkProcess\cache\NetworkCacheSubresourcesEntry.cpp"
+#include "NetworkProcess\cache\PrefetchCache.cpp"
+#include "NetworkProcess\storage\BackgroundFetchStoreImpl.cpp"
+#include "NetworkProcess\storage\BackgroundFetchStoreManager.cpp"
+#include "NetworkProcess\storage\CacheStorageCache.cpp"
+#include "NetworkProcess\storage\CacheStorageDiskStore.cpp"
+#include "NetworkProcess\storage\CacheStorageManager.cpp"
+#include "NetworkProcess\storage\CacheStorageMemoryStore.cpp"

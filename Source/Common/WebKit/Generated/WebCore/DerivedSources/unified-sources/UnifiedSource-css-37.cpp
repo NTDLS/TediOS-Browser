@@ -1,0 +1,8 @@
+#include "css\typedom\transform\CSSTranslate.cpp"
+#include "css\values\CSSSerializationContext.cpp"
+#include "css\values\CSSValueTypes+DeprecatedCSSOMValueCreation.cpp"
+#include "css\values\CSSValueTypes.cpp"
+#include "css\values\backgrounds\CSSBorderImage.cpp"
+#include "css\values\backgrounds\CSSBorderImageOutset.cpp"
+#include "css\values\backgrounds\CSSBorderImageRepeat.cpp"
+#include "css\values\backgrounds\CSSBorderImageSlice.cpp"

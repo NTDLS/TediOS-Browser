@@ -1,0 +1,8 @@
+#include "UIProcess\Extensions\WebExtensionController.cpp"
+#include "UIProcess\Extensions\WebExtensionControllerConfiguration.cpp"
+#include "UIProcess\Extensions\WebExtensionDataRecord.cpp"
+#include "UIProcess\Extensions\WebExtensionDeclarativeNetRequestSQLiteStore.cpp"
+#include "UIProcess\Extensions\WebExtensionMatchPattern.cpp"
+#include "UIProcess\Extensions\WebExtensionStorageSQLiteStore.cpp"
+#include "UIProcess\Extensions\WebExtensionContextMessageReceiver.cpp"
+#include "UIProcess\Extensions\WebExtensionControllerMessageReceiver.cpp"

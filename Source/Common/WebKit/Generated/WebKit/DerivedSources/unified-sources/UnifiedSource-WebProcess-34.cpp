@@ -1,0 +1,8 @@
+#include "WebProcess\WebCoreSupport\WebStorageConnection.cpp"
+#include "WebProcess\WebCoreSupport\WebUserMediaClient.cpp"
+#include "WebProcess\WebCoreSupport\WebWorkerClient.cpp"
+#include "WebProcess\WebCoreSupport\RemoteWebLockRegistryMessageReceiver.cpp"
+#include "WebProcess\WebCoreSupport\WebBroadcastChannelRegistryMessageReceiver.cpp"
+#include "WebProcess\WebCoreSupport\WebFileSystemStorageConnectionMessageReceiver.cpp"
+#include "WebProcess\WebCoreSupport\WebPermissionControllerMessageReceiver.cpp"
+#include "WebProcess\WebCoreSupport\WebScreenOrientationManagerMessageReceiver.cpp"

@@ -1,0 +1,8 @@
+#include "dom\SecurityContext.cpp"
+#include "dom\SecurityOriginPolicy.cpp"
+#include "dom\SecurityPolicyViolationEvent.cpp"
+#include "dom\SelectionType.cpp"
+#include "dom\SelectorQuery.cpp"
+#include "dom\SerializedNode.cpp"
+#include "dom\ShadowRoot.cpp"
+#include "dom\SimpleRange.cpp"

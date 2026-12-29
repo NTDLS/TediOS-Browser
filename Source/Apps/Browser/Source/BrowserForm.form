@@ -16,10 +16,6 @@ Controls:
             Text: "&Open file..."
             Shortcut: Ctrl+O
             Click: OnOpenFile
-          SaveItem:
-            Text: "&Save page as..."
-            Shortcut: Ctrl+S
-            Click: OnSave
           Separator1:
             Type: Separator
           ExitItem:
@@ -53,22 +49,6 @@ Controls:
       MarksMenu:
         Text: "&Bookmarks"
         Opening: OnMarksOpening
-      ViewMenu:
-        Text: "&View"
-        Opening: OnViewOpening
-        Items:
-          PicturesItem:
-            Text: "&Pictures"
-            Click: OnPictures
-          StylesItem:
-            Text: "&Styles of the page"
-            Click: OnStyles
-          Separator3:
-            Type: Separator
-          SourceItem:
-            Text: Page s&ource
-            Shortcut: Ctrl+U
-            Click: OnSource
       HelpMenu:
         Text: "&Help"
         Items:
@@ -119,12 +99,12 @@ Controls:
     Size: [690, 24]
     Anchor: [Left, Top, Right]
   View:
-    Type: PageView
-    Include: PageView.h
+    Type: WebView
+    Include: WebView.h
     Location: [0, 54]
     Size: [852, 512]
     Anchor: [Left, Top, Right, Bottom]
   Tick:
     Type: Timer
-    Interval: 50
+    Interval: 10
     Tick: OnTick

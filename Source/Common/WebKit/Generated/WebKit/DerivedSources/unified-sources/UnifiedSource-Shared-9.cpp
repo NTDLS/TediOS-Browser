@@ -1,0 +1,8 @@
+#include "Shared\IPCStreamTesterMessageReceiver.cpp"
+#include "Shared\IPCStreamTesterProxyMessageReceiver.cpp"
+#include "Shared\IPCTesterMessageReceiver.cpp"
+#include "Shared\IPCTesterReceiverMessageReceiver.cpp"
+#include "Shared\API\APIArray.cpp"
+#include "Shared\API\APIData.cpp"
+#include "Shared\API\APIDictionary.cpp"
+#include "Shared\API\APIError.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\transforms\TransformOperation.cpp"
+#include "platform\graphics\transforms\TransformOperations.cpp"
+#include "platform\graphics\transforms\TransformState.cpp"
+#include "platform\graphics\transforms\TransformationMatrix.cpp"
+#include "platform\graphics\transforms\TranslateTransformOperation.cpp"
+#include "platform\mediacapabilities\PlatformMediaCapabilitiesLogging.cpp"
+#include "platform\mediacapabilities\PlatformMediaEngineConfigurationFactory.cpp"
+#include "platform\mediarecorder\MediaRecorderPrivate.cpp"

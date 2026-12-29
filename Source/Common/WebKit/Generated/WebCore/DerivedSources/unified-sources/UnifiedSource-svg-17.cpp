@@ -1,0 +1,8 @@
+#include "svg\animation\SMILTimeContainer.cpp"
+#include "svg\animation\SVGSMILElement.cpp"
+#include "svg\graphics\SVGImage.cpp"
+#include "svg\graphics\SVGImageCache.cpp"
+#include "svg\graphics\SVGImageForContainer.cpp"
+#include "svg\graphics\SVGResourceImage.cpp"
+#include "svg\graphics\filters\SVGFilterPrimitiveGraph.cpp"
+#include "svg\graphics\filters\SVGFilterRenderer.cpp"

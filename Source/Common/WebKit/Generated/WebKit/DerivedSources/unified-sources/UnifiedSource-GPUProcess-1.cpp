@@ -1,0 +1,8 @@
+#include "GPUProcess\GPUConnectionToWebProcess.cpp"
+#include "GPUProcess\GPUProcess.cpp"
+#include "GPUProcess\GPUProcessPreferences.cpp"
+#include "GPUProcess\RemoteSharedResourceCache.cpp"
+#include "GPUProcess\GPUConnectionToWebProcessMessageReceiver.cpp"
+#include "GPUProcess\GPUProcessMessageReceiver.cpp"
+#include "GPUProcess\RemoteSharedResourceCacheMessageReceiver.cpp"
+#include "GPUProcess\ShapeDetection\RemoteBarcodeDetector.cpp"

@@ -1,0 +1,8 @@
+#include "GPUProcess\media\RemoteRemoteCommandListenerProxy.cpp"
+#include "GPUProcess\media\RemoteTextTrackProxy.cpp"
+#include "GPUProcess\media\RemoteVideoFrameObjectHeap.cpp"
+#include "GPUProcess\media\RemoteVideoTrackProxy.cpp"
+#include "GPUProcess\media\RemoteAudioDestinationManagerMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteAudioSessionProxyMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteAudioVideoRendererProxyManagerMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteCDMFactoryProxyMessageReceiver.cpp"

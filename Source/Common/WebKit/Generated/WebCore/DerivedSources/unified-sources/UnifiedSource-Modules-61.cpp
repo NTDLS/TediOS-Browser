@@ -1,0 +1,8 @@
+#include "Modules\webdatabase\OriginLock.cpp"
+#include "Modules\webdatabase\SQLResultSet.cpp"
+#include "Modules\webdatabase\SQLResultSetRowList.cpp"
+#include "Modules\webdatabase\SQLStatement.cpp"
+#include "Modules\webdatabase\SQLTransaction.cpp"
+#include "Modules\webdatabase\SQLTransactionBackend.cpp"
+#include "Modules\webdatabase\SQLTransactionCoordinator.cpp"
+#include "Modules\webdatabase\SQLTransactionStateMachine.cpp"

@@ -1,0 +1,8 @@
+#include "Modules\webauthn\fido\Pin.cpp"
+#include "Modules\webauthn\fido\U2fCommandConstructor.cpp"
+#include "Modules\webauthn\fido\U2fResponseConverter.cpp"
+#include "Modules\webcodecs\VideoColorSpace.cpp"
+#include "Modules\webcodecs\WebCodecsAudioData.cpp"
+#include "Modules\webcodecs\WebCodecsAudioDataAlgorithms.cpp"
+#include "Modules\webcodecs\WebCodecsAudioDecoder.cpp"
+#include "Modules\webcodecs\WebCodecsAudioEncoder.cpp"

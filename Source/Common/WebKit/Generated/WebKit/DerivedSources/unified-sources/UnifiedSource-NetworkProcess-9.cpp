@@ -1,0 +1,8 @@
+#include "NetworkProcess\SharedWorker\WebSharedWorkerServer.cpp"
+#include "NetworkProcess\SharedWorker\WebSharedWorkerServerConnection.cpp"
+#include "NetworkProcess\SharedWorker\WebSharedWorkerServerToContextConnection.cpp"
+#include "NetworkProcess\SharedWorker\WebSharedWorkerServerConnectionMessageReceiver.cpp"
+#include "NetworkProcess\SharedWorker\WebSharedWorkerServerToContextConnectionMessageReceiver.cpp"
+#include "NetworkProcess\cache\AsyncRevalidation.cpp"
+#include "NetworkProcess\cache\NetworkCache.cpp"
+#include "NetworkProcess\cache\NetworkCacheBlobStorage.cpp"

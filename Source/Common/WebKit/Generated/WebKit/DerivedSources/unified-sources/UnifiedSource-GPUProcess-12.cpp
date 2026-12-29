@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteShaderModuleMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteTextureMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteTextureViewMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRBindingMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRProjectionLayerMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRSubImageMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRViewMessageReceiver.cpp"
+#include "GPUProcess\media\RemoteAudioHardwareListenerProxy.cpp"

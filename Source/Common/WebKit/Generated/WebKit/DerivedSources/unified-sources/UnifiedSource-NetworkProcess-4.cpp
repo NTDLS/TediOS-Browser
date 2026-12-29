@@ -1,0 +1,8 @@
+#include "NetworkProcess\NetworkBroadcastChannelRegistryMessageReceiver.cpp"
+#include "NetworkProcess\NetworkConnectionToWebProcessMessageReceiver.cpp"
+#include "NetworkProcess\NetworkContentRuleListManagerMessageReceiver.cpp"
+#include "NetworkProcess\NetworkProcessMessageReceiver.cpp"
+#include "NetworkProcess\NetworkResourceLoaderMessageReceiver.cpp"
+#include "NetworkProcess\NetworkSocketChannelMessageReceiver.cpp"
+#include "NetworkProcess\Authentication\AuthenticationManager.cpp"
+#include "NetworkProcess\Authentication\AuthenticationManagerMessageReceiver.cpp"

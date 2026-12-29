@@ -1,0 +1,8 @@
+#include "Shared\Extensions\WebExtensionSQLiteStatement.cpp"
+#include "Shared\Extensions\WebExtensionSQLiteStore.cpp"
+#include "Shared\Extensions\WebExtensionUtilities.cpp"
+#include "Shared\Gamepad\GamepadData.cpp"
+#include "Shared\Notifications\NotificationManagerMessageHandlerMessageReceiver.cpp"
+#include "Shared\WebGPU\WebGPUBindGroupDescriptor.cpp"
+#include "Shared\WebGPU\WebGPUBindGroupEntry.cpp"
+#include "Shared\WebGPU\WebGPUBindGroupLayoutDescriptor.cpp"

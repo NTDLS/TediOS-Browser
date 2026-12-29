@@ -1,0 +1,8 @@
+#include "inspector\agents\frame\FrameConsoleAgent.cpp"
+#include "inspector\agents\frame\FrameDOMAgent.cpp"
+#include "inspector\agents\frame\FrameDOMAgentStubs.cpp"
+#include "inspector\agents\frame\FrameDOMStorageAgent.cpp"
+#include "inspector\agents\frame\FrameDebuggerAgent.cpp"
+#include "inspector\agents\frame\FrameRuntimeAgent.cpp"
+#include "inspector\agents\frame\FrameWorkerAgent.cpp"
+#include "inspector\agents\page\PageAuditAgent.cpp"

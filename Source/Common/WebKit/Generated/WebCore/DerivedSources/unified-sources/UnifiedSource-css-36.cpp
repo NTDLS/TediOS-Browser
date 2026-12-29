@@ -1,0 +1,8 @@
+#include "css\typedom\transform\CSSPerspective.cpp"
+#include "css\typedom\transform\CSSRotate.cpp"
+#include "css\typedom\transform\CSSScale.cpp"
+#include "css\typedom\transform\CSSSkew.cpp"
+#include "css\typedom\transform\CSSSkewX.cpp"
+#include "css\typedom\transform\CSSSkewY.cpp"
+#include "css\typedom\transform\CSSTransformComponent.cpp"
+#include "css\typedom\transform\CSSTransformValue.cpp"

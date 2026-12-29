@@ -1,0 +1,8 @@
+#include "accessibility\AXStitchUtilities.cpp"
+#include "accessibility\AXTableHelpers.cpp"
+#include "accessibility\AXTextMarker.cpp"
+#include "accessibility\AXTextRun.cpp"
+#include "accessibility\AXTextStateChangeIntent.cpp"
+#include "accessibility\AXTreeStore.cpp"
+#include "accessibility\AXUtilities.cpp"
+#include "accessibility\AccessibilityListBoxOption.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\PixelBufferFormat.cpp"
+#include "platform\graphics\PixelFormat.cpp"
+#include "platform\graphics\PlatformDynamicRangeLimit.cpp"
+#include "platform\graphics\PlatformTimeRanges.cpp"
+#include "platform\graphics\PlatformVideoColorSpace.cpp"
+#include "platform\graphics\Polygon4D.cpp"
+#include "platform\graphics\Region.cpp"
+#include "platform\graphics\RenderingMode.cpp"

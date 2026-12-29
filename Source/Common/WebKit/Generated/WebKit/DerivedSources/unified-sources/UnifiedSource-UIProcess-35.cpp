@@ -1,0 +1,8 @@
+#include "UIProcess\WebAuthentication\fido\U2fAuthenticator.cpp"
+#include "UIProcess\WebsiteData\EnhancedSecuritySitesHolder.cpp"
+#include "UIProcess\WebsiteData\EnhancedSecuritySitesPersistence.cpp"
+#include "UIProcess\WebsiteData\WebDeviceOrientationAndMotionAccessController.cpp"
+#include "UIProcess\WebsiteData\WebsiteDataRecord.cpp"
+#include "UIProcess\WebsiteData\WebsiteDataStore.cpp"
+#include "UIProcess\WebsiteData\WebsiteDataStoreConfiguration.cpp"
+#include "UIProcess\XR\PlatformXRSystem.cpp"

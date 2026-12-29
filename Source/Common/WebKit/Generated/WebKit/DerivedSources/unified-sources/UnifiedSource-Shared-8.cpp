@@ -1,0 +1,8 @@
+#include "Shared\WebTouchEvent.cpp"
+#include "Shared\WebUserContentControllerDataTypes.cpp"
+#include "Shared\WebWheelEvent.cpp"
+#include "Shared\WebWheelEventCoalescer.cpp"
+#include "Shared\WebsiteAutoplayPolicy.cpp"
+#include "Shared\WebsitePoliciesData.cpp"
+#include "Shared\AuxiliaryProcessMessageReceiver.cpp"
+#include "Shared\IPCConnectionTesterMessageReceiver.cpp"

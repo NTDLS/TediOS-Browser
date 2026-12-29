@@ -1,0 +1,8 @@
+#include "platform\graphics\skia\GraphicsContextSkia.cpp"
+#include "platform\graphics\skia\ImageBufferSkiaAcceleratedBackend.cpp"
+#include "platform\graphics\skia\ImageBufferSkiaBackend.cpp"
+#include "platform\graphics\skia\ImageBufferSkiaSurfaceBackend.cpp"
+#include "platform\graphics\skia\ImageBufferSkiaUnacceleratedBackend.cpp"
+#include "platform\graphics\skia\ImageUtilitiesSkia.cpp"
+#include "platform\graphics\skia\IntRectSkia.cpp"
+#include "platform\graphics\skia\NativeImageSkia.cpp"

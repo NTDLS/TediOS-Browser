@@ -3,7 +3,7 @@
 #define _BROWSER_BROWSERDATA_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    What the browser keeps in its directory: Settings.yaml, Bookmarks.yaml, History.yaml, the directory Downloads, and
+    What the browser keeps in its directory: Settings.yaml, Bookmarks.yaml, History.yaml, and
         its first page, Start.html.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -54,9 +54,6 @@ private:
 struct BrowserSettings {
 	char sHome[URL_MAX];		//A complete address.
 	char sSearch[URL_MAX];		//With %s for the words, "" for none.
-	char sDownloads[APPLICATION_MAX_PATH];
-	bool bPictures;
-	bool bStyles;
 	uint uHistory;				//How many pages it remembers, 0 for none.
 
 	bool Load(char *sError, uint uSize);	//False if the file is wrong: then everything has its default.

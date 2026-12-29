@@ -1,0 +1,8 @@
+#include "GPUProcess\graphics\WebGPU\RemoteXRSubImage.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteXRView.cpp"
+#include "GPUProcess\graphics\WebGPU\WebGPUObjectHeap.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteAdapterMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteBindGroupLayoutMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteBindGroupMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteBufferMessageReceiver.cpp"
+#include "GPUProcess\graphics\WebGPU\RemoteCommandBufferMessageReceiver.cpp"

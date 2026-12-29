@@ -1,0 +1,8 @@
+#include "style\values\text-decoration\StyleTextUnderlinePosition.cpp"
+#include "style\values\transforms\StylePerspective.cpp"
+#include "style\values\transforms\StyleRotate.cpp"
+#include "style\values\transforms\StyleScale.cpp"
+#include "style\values\transforms\StyleTransform.cpp"
+#include "style\values\transforms\StyleTransformFunction.cpp"
+#include "style\values\transforms\StyleTransformList.cpp"
+#include "style\values\transforms\StyleTranslate.cpp"

@@ -1,0 +1,8 @@
+#include "platform\graphics\iso\ISOOriginalFormatBox.cpp"
+#include "platform\graphics\iso\ISOProtectionSchemeInfoBox.cpp"
+#include "platform\graphics\iso\ISOProtectionSystemSpecificHeaderBox.cpp"
+#include "platform\graphics\iso\ISOSchemeInformationBox.cpp"
+#include "platform\graphics\iso\ISOSchemeTypeBox.cpp"
+#include "platform\graphics\iso\ISOTrackEncryptionBox.cpp"
+#include "platform\graphics\iso\ISOVTTCue.cpp"
+#include "platform\graphics\opentype\OpenTypeMathData.cpp"

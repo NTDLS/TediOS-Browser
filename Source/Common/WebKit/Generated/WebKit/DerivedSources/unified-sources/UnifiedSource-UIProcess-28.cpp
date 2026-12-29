@@ -1,0 +1,8 @@
+#include "UIProcess\Extensions\API\WebExtensionContextAPIDeclarativeNetRequest.cpp"
+#include "UIProcess\Extensions\API\WebExtensionContextAPIStorage.cpp"
+#include "UIProcess\GPU\GPUProcessProxy.cpp"
+#include "UIProcess\GPU\GPUProcessProxyMessageReceiver.cpp"
+#include "UIProcess\Gamepad\UIGamepad.cpp"
+#include "UIProcess\Gamepad\UIGamepadProvider.cpp"
+#include "UIProcess\Inspector\FrameInspectorTargetProxy.cpp"
+#include "UIProcess\Inspector\InspectorCookieStoreHelpers.cpp"

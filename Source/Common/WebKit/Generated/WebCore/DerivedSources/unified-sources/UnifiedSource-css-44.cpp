@@ -1,0 +1,8 @@
+#include "css\values\primitives\CSSPrimitiveNumericTypes+SymbolReplacement.cpp"
+#include "css\values\primitives\CSSPrimitiveNumericUnits.cpp"
+#include "css\values\primitives\CSSRatio.cpp"
+#include "css\values\primitives\CSSString.cpp"
+#include "css\values\primitives\CSSSymbol.cpp"
+#include "css\values\primitives\CSSURL.cpp"
+#include "css\values\primitives\CSSURLModifiers.cpp"
+#include "css\values\primitives\CSSUnevaluatedCalc.cpp"

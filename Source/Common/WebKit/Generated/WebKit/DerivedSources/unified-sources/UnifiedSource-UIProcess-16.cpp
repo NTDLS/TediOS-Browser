@@ -1,0 +1,8 @@
+#include "UIProcess\API\APIInspectorConfiguration.cpp"
+#include "UIProcess\API\APIInspectorExtension.cpp"
+#include "UIProcess\API\APIJSHandle.cpp"
+#include "UIProcess\API\APINavigation.cpp"
+#include "UIProcess\API\APINavigationData.cpp"
+#include "UIProcess\API\APINavigationResponse.cpp"
+#include "UIProcess\API\APIOpenPanelParameters.cpp"
+#include "UIProcess\API\APIPageConfiguration.cpp"

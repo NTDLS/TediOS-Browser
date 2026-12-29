@@ -1,0 +1,8 @@
+#include "Modules\streams\ReadableStreamBYOBReader.cpp"
+#include "Modules\streams\ReadableStreamBYOBRequest.cpp"
+#include "Modules\streams\ReadableStreamDefaultReader.cpp"
+#include "Modules\streams\ReadableStreamReadRequest.cpp"
+#include "Modules\streams\ReadableStreamSource.cpp"
+#include "Modules\streams\ReadableStreamToSharedBufferSink.cpp"
+#include "Modules\streams\StreamTeeUtilities.cpp"
+#include "Modules\streams\StreamTransferUtilities.cpp"

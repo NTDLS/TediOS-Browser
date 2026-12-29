@@ -1,0 +1,8 @@
+#include "platform\graphics\filters\skia\FEDropShadowSkiaApplier.cpp"
+#include "platform\graphics\filters\skia\FEGaussianBlurSkiaApplier.cpp"
+#include "platform\graphics\filters\skia\SourceGraphicSkiaApplier.cpp"
+#include "platform\graphics\filters\software\FEBlendSoftwareApplier.cpp"
+#include "platform\graphics\filters\software\FEColorMatrixSoftwareApplier.cpp"
+#include "platform\graphics\filters\software\FEComponentTransferSoftwareApplier.cpp"
+#include "platform\graphics\filters\software\FECompositeSoftwareApplier.cpp"
+#include "platform\graphics\filters\software\FECompositeSoftwareArithmeticApplier.cpp"

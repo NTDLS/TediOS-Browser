@@ -1,0 +1,8 @@
+#include "style\calc\StyleCalculationTree+Copy.cpp"
+#include "style\calc\StyleCalculationTree+Evaluation.cpp"
+#include "style\calc\StyleCalculationTree.cpp"
+#include "style\calc\StyleCalculationValue.cpp"
+#include "style\calc\StyleCalculationValueMap.cpp"
+#include "style\computed\StyleComputedStyle.cpp"
+#include "style\computed\StyleComputedStyleBase.cpp"
+#include "style\computed\StyleComputedStyleProperties+GettersCustom.cpp"

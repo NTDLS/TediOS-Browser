@@ -1,0 +1,8 @@
+#include "WebProcess\WebCoreSupport\WebSpeechRecognitionConnectionMessageReceiver.cpp"
+#include "WebProcess\WebPage\DrawingArea.cpp"
+#include "WebProcess\WebPage\EventDispatcher.cpp"
+#include "WebProcess\WebPage\FindController.cpp"
+#include "WebProcess\WebPage\FindIndicator.cpp"
+#include "WebProcess\WebPage\IPCTestingAPI.cpp"
+#include "WebProcess\WebPage\MomentumEventDispatcher.cpp"
+#include "WebProcess\WebPage\PageBanner.cpp"

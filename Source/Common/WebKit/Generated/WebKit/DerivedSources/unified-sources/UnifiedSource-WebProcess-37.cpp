@@ -1,0 +1,8 @@
+#include "WebProcess\WebPage\WebHistoryItemClient.cpp"
+#include "WebProcess\WebPage\WebOpenPanelResultListener.cpp"
+#include "WebProcess\WebPage\WebPage.cpp"
+#include "WebProcess\WebPage\WebPageGroupProxy.cpp"
+#include "WebProcess\WebPage\WebPageOverlay.cpp"
+#include "WebProcess\WebPage\WebPageTesting.cpp"
+#include "WebProcess\WebPage\WebURLSchemeHandlerProxy.cpp"
+#include "WebProcess\WebPage\WebURLSchemeTaskProxy.cpp"

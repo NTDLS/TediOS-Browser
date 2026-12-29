@@ -1,0 +1,8 @@
+#include "Modules\webdriver\NavigatorWebDriver.cpp"
+#include "Modules\websockets\CloseEvent.cpp"
+#include "Modules\websockets\ThreadableWebSocketChannel.cpp"
+#include "Modules\websockets\ThreadableWebSocketChannelClientWrapper.cpp"
+#include "Modules\websockets\WebSocket.cpp"
+#include "Modules\websockets\WebSocketChannelInspector.cpp"
+#include "Modules\websockets\WebSocketDeflateFramer.cpp"
+#include "Modules\websockets\WebSocketDeflater.cpp"

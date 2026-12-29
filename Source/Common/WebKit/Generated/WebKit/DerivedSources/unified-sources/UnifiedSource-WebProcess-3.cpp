@@ -1,0 +1,8 @@
+#include "WebProcess\Extensions\WebExtensionContextProxyMessageReceiver.cpp"
+#include "WebProcess\Extensions\WebExtensionControllerProxyMessageReceiver.cpp"
+#include "WebProcess\Extensions\API\WebExtensionAPITest.cpp"
+#include "WebProcess\FileAPI\BlobRegistryProxy.cpp"
+#include "WebProcess\FullScreen\WebFullScreenManager.cpp"
+#include "WebProcess\FullScreen\WebFullScreenManagerMessageReceiver.cpp"
+#include "WebProcess\GPU\GPUProcessConnection.cpp"
+#include "WebProcess\GPU\RemoteSharedResourceCacheProxy.cpp"

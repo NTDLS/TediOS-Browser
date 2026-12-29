@@ -1,0 +1,8 @@
+#include "WebProcess\WebCoreSupport\WebAttachmentElementClient.cpp"
+#include "WebProcess\WebCoreSupport\WebBadgeClient.cpp"
+#include "WebProcess\WebCoreSupport\WebBroadcastChannelRegistry.cpp"
+#include "WebProcess\WebCoreSupport\WebChromeClient.cpp"
+#include "WebProcess\WebCoreSupport\WebColorChooser.cpp"
+#include "WebProcess\WebCoreSupport\WebContextMenuClient.cpp"
+#include "WebProcess\WebCoreSupport\WebCryptoClient.cpp"
+#include "WebProcess\WebCoreSupport\WebDataListSuggestionPicker.cpp"

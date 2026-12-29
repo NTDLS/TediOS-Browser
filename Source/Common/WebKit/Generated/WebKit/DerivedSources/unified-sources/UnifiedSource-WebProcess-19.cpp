@@ -1,0 +1,8 @@
+#include "WebProcess\InjectedBundle\API\c\WKBundleScriptWorld.cpp"
+#include "WebProcess\InjectedBundle\DOM\InjectedBundleCSSStyleDeclarationHandle.cpp"
+#include "WebProcess\Inspector\BackendResourceDataStore.cpp"
+#include "WebProcess\Inspector\FrameInspectorTarget.cpp"
+#include "WebProcess\Inspector\FrameNetworkAgentProxy.cpp"
+#include "WebProcess\Inspector\PageAgentProxy.cpp"
+#include "WebProcess\Inspector\PageInspectorTarget.cpp"
+#include "WebProcess\Inspector\RemoteWebInspectorUI.cpp"

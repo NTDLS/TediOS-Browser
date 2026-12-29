@@ -1,0 +1,8 @@
+#include "platform\SelectionGeometry.cpp"
+#include "platform\SerializedPlatformDataCue.cpp"
+#include "platform\ShareableResource.cpp"
+#include "platform\SharedBuffer.cpp"
+#include "platform\SharedBufferChunkReader.cpp"
+#include "platform\SharedMemory.cpp"
+#include "platform\SharedStringHash.cpp"
+#include "platform\SharedTimebase.cpp"
