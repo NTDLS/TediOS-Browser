@@ -20,6 +20,12 @@ public:
 protected:
 	virtual bool OnKeyDown(const KEYPRESS *pKey);
 	virtual void OnGotFocus(void);
+	virtual void OnMouseDown(const MOUSEEVENT *pMouse);
+	virtual void OnMouseMove(const MOUSEEVENT *pMouse);
+
+private:
+	bool bJustFocused = false;	//The click that focused it keeps all selected.
+	bool bIgnoreDrag = false;
 };
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

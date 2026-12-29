@@ -7,7 +7,7 @@
     "options": "-fno-rtti -fno-exceptions"
   },
   "linker": {
-    "libraries": ["Forms", "Imaging", "Http", "Text", "WebKit", "WebCore", "PAL", "JavaScriptCore", "WTF", "Skia", "OpenGL", "FreeType", "HarfBuzz",
+    "libraries": ["Forms", "Imaging", "Associations", "Http", "Text", "WebKit", "WebCore", "PAL", "JavaScriptCore", "WTF", "Skia", "OpenGL", "FreeType", "HarfBuzz",
       "Png", "Jpeg", "Webp", "Libxml2", "Libxslt", "Woff2", "Brotli", "Curl", "OpenSSL", "Nghttp2", "Psl", "Zlib", "SQLite", "ICU",
       "LibStdCxx", "Newlib"]
   },

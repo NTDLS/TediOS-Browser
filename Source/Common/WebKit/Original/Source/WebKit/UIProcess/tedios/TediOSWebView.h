@@ -30,6 +30,8 @@
 #include "PageClientImpl.h"
 #include "WKView.h"
 #include "WebPageProxy.h"
+#include "WebPopupItem.h"
+#include "WebPopupMenuProxy.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebKit {
@@ -63,6 +65,17 @@ public:
     void requestExitFullScreen();
 #endif
 
+    // The drop-down list that is open, see WKView.h.
+    void setPopupMenuCallbacks(WKViewShowPopupMenuCallback show, WKViewHidePopupMenuCallback hide, const void* clientInfo)
+    {
+        m_showPopup = show;
+        m_hidePopup = hide;
+        m_popupClientInfo = clientInfo;
+    }
+    void showPopupMenu(WebPopupMenuProxy&, const WebCore::IntRect&, const Vector<WebPopupItem>&, int32_t selected);
+    void hidePopupMenu(WebPopupMenuProxy&);
+    void popupMenuSelected(int32_t);
+
     // Functions called by PageClientImpl
     void setViewNeedsDisplay(const WebCore::Region&);
 #if ENABLE(FULLSCREEN_API)
@@ -83,6 +96,10 @@ private:
 #endif
 
     std::unique_ptr<API::ViewClient> m_client;
+    WKViewShowPopupMenuCallback m_showPopup { nullptr };
+    WKViewHidePopupMenuCallback m_hidePopup { nullptr };
+    const void* m_popupClientInfo { nullptr };
+    RefPtr<WebPopupMenuProxy> m_popup;
     const std::unique_ptr<WebKit::PageClientImpl> m_pageClient;
     RefPtr<WebPageProxy> m_page;
     OptionSet<WebCore::ActivityState> m_viewStateFlags;

@@ -29,6 +29,8 @@
 #include "APIPageConfiguration.h"
 #include "DrawingAreaProxy.h"
 #include "DrawingAreaProxyCoordinatedGraphics.h"
+#include "WKAPICast.h"
+#include <wtf/text/CString.h>
 #include "WebProcessPool.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -178,6 +180,45 @@ void TediOSWebView::setCursor(const WebCore::Cursor& cursor)
 {
     if (m_client)
         m_client->setCursor(*this, cursor);
+}
+
+void TediOSWebView::showPopupMenu(WebPopupMenuProxy& popup, const WebCore::IntRect& rect, const Vector<WebPopupItem>& items, int32_t selected)
+{
+    m_popup = &popup;
+    if (!m_showPopup) {
+        popupMenuSelected(-1);
+        return;
+    }
+
+    Vector<CString> texts;
+    Vector<const char*> pointers;
+    Vector<unsigned char> flags;
+    for (auto& item : items) {
+        texts.append(item.m_text.utf8());
+        pointers.append(texts.last().data());
+        unsigned char flag = item.m_isEnabled ? kWKViewPopupItemEnabled : 0;
+        if (item.m_isLabel)
+            flag |= kWKViewPopupItemLabel;
+        if (item.m_type == WebPopupItem::Type::Separator)
+            flag |= kWKViewPopupItemSeparator;
+        flags.append(flag);
+    }
+    m_showPopup(toAPI(this), WKRectMake(rect.x(), rect.y(), rect.width(), rect.height()), pointers.span().data(), flags.span().data(), items.size(), selected, m_popupClientInfo);
+}
+
+void TediOSWebView::hidePopupMenu(WebPopupMenuProxy& popup)
+{
+    if (m_popup != &popup)
+        return;
+    m_popup = nullptr;
+    if (m_hidePopup)
+        m_hidePopup(toAPI(this), m_popupClientInfo);
+}
+
+void TediOSWebView::popupMenuSelected(int32_t index)
+{
+    if (auto popup = std::exchange(m_popup, nullptr))
+        popup->select(index);
 }
 
 } // namespace WebKit

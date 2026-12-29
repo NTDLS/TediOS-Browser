@@ -8,6 +8,20 @@ Controls:
       FileMenu:
         Text: "&File"
         Items:
+          NewTabItem:
+            Text: New &tab
+            Shortcut: Ctrl+T
+            Click: OnNewTab
+          CloseTabItem:
+            Text: "&Close tab"
+            Shortcut: Ctrl+W
+            Click: OnCloseTab
+          NextTabItem:
+            Text: "&Next tab"
+            Shortcut: Ctrl+Tab
+            Click: OnNextTab
+          Separator0:
+            Type: Separator
           OpenAddressItem:
             Text: Open &address
             Shortcut: Ctrl+L
@@ -46,6 +60,10 @@ Controls:
             Text: H&istory
             Shortcut: Ctrl+H
             Click: OnHistory
+          DownloadsItem:
+            Text: "&Downloads"
+            Shortcut: Ctrl+J
+            Click: OnDownloads
       MarksMenu:
         Text: "&Bookmarks"
         Opening: OnMarksOpening
@@ -98,11 +116,27 @@ Controls:
     Location: [126, 26]
     Size: [690, 24]
     Anchor: [Left, Top, Right]
+  Tabs:
+    Type: TabStrip
+    Location: [0, 54]
+    Size: [824, 24]
+    Anchor: [Left, Top, Right]
+    TabStop: false
+    SelectedIndexChanged: OnTabSelected
+    CloseClicked: OnTabClose
+  NewTabButton:
+    Type: Button
+    Text: "+"
+    Location: [826, 54]
+    Size: [24, 24]
+    Anchor: [Right, Top]
+    TabStop: false
+    Click: OnNewTab
   View:
     Type: WebView
     Include: WebView.h
-    Location: [0, 54]
-    Size: [852, 512]
+    Location: [0, 78]
+    Size: [852, 488]
     Anchor: [Left, Top, Right, Bottom]
   Tick:
     Type: Timer

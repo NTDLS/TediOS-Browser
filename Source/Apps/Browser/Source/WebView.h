@@ -17,6 +17,9 @@ public:
 	WebView(void);
 	virtual ~WebView(void);
 
+	EventHandler LinkClicked;	//With Ctrl or the middle button: Handled() says if it was a link.
+	void SetHandled(void) { this->bHandled = true; }
+
 	//Once the engine has started: from then on it shows its page.
 	void Attach(void);
 	//Draws again if the picture of the page has changed. From a timer.
@@ -42,6 +45,8 @@ private:
 	uint32_t *pPixels;
 	int iPixelsWidth;
 	int iPixelsHeight;
+	bool bHandled = false;
+	uint uTaken = 0;		//The buttons whose release the page does not get.
 	bool bStale;			//The pixels are not the picture of the page.
 
 	uint uLastClick;		//GetTickCount()

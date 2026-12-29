@@ -4,7 +4,10 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
     The engine of the browser, WebKit, with nothing of it here: what includes this header includes Forms, and Engine.cpp
-        includes WebKit. There is one page.
+        includes WebKit. There is a page for each tab; what is not about a tab is about the selected one.
+
+    What a page asks of the user, a dialog, a password or where to save a file, waits until the form takes it with TakeRequest(),
+        and then for Answer(). That way no form is shown while WebKit is working.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -14,6 +17,9 @@
 
 #define ENGINE_URL_MAX		2048
 #define ENGINE_TITLE_MAX	256
+#define ENGINE_TEXT_MAX		2048	//Of the text of a dialog.
+#define ENGINE_PATH_MAX		1024
+#define ENGINE_MAX_TABS		40
 
 namespace Engine {
 
@@ -22,8 +28,41 @@ namespace Engine {
 	enum MOUSEACTION { MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE };
 	enum { BUTTON_NONE = -1, BUTTON_LEFT = 0, BUTTON_MIDDLE = 1, BUTTON_RIGHT = 2 };
 
-	bool Start(const char *sDirectory);		//With the directory for cookies, the cache and what pages keep.
+	enum REQUESTTYPE { REQUEST_ALERT, REQUEST_CONFIRM, REQUEST_PROMPT, REQUEST_SIGNIN, REQUEST_DOWNLOAD };
+
+	struct REQUEST {
+		REQUESTTYPE Type;
+		unsigned uId;					//For Answer().
+		char sText[ENGINE_TEXT_MAX];	//What a dialog says, the server of a sign-in, or the name that the file should have.
+		char sDefault[ENGINE_TEXT_MAX];	//The text of a prompt, the realm of a sign-in, or the address of the file.
+		long long iSize;				//Of a file, 0 if the server did not say.
+		bool bAgain;					//The name or the password of a sign-in was wrong.
+	};
+
+	//The state of a download, the same numbers as DOWNLOADSTATE.
+	enum TRANSFER { TRANSFER_RUNNING, TRANSFER_DONE, TRANSFER_FAILED, TRANSFER_CANCELLED };
+
+	//A drop-down list of a page. The flags are kWKViewPopupItem*: 1 enabled, 2 a label, 4 a separator.
+	struct POPUP {
+		int iX, iY, iWidth, iHeight;	//Of the control of the page, in the view.
+		unsigned uCount;
+		int iSelected;
+		char **pItems;					//UTF-8.
+		unsigned char *pFlags;
+	};
+
+	bool Start(const char *sDirectory);		//With the directory for cookies, the cache and what pages keep. There is no tab yet.
+
 	void Cycle(void);						//Does the work that is waiting. Often, from a timer.
+
+	//Tabs. A page can also open one by itself, so the form compares what it shows with these.
+	int NewTab(void);						//Selects it and returns its index, -1 if it can not be made.
+	void CloseTab(int iIndex);				//The one after it is selected, or the last one.
+	void SelectTab(int iIndex);
+	int SelectedTab(void);					//-1 without tabs.
+	int TabCount(void);
+	unsigned TabId(int iIndex);				//A number that the tab keeps.
+	void TabTitle(int iIndex, char *sOut, unsigned uSize);	//The title of its page, or the address.
 
 	void SetSize(int iWidth, int iHeight);
 	void SetFocus(bool bFocused);
@@ -55,6 +94,21 @@ namespace Engine {
 	bool TakeVisit(char *sUrl, unsigned uUrlSize, char *sTitle, unsigned uTitleSize);	//A page has been loaded.
 	bool TakeAbout(char *sUrl, unsigned uSize);			//A link to an about: page, which the browser makes.
 	bool TakeMessage(char *sOut, unsigned uSize);		//Something to tell the user.
+
+	bool TakeRequest(REQUEST *pOut);
+	//bOk false: cancel. sText: the text of a prompt or the name of a sign-in. sPassword: that of a sign-in.
+	void Answer(unsigned uId, bool bOk, const char *sText, const char *sPassword);
+	//The answer for REQUEST_DOWNLOAD. iRecord is the number that TakeTransfer() gives back.
+	void AnswerDownload(unsigned uId, const char *sPath, long long iRecord);
+
+	//A download that has gone on or ended.
+	bool TakeTransfer(long long *piRecord, TRANSFER *pState, long long *piReceived, long long *piSize);
+	void CancelDownload(long long iRecord);
+
+	//The drop-down list that has to be displayed, NULL if there is no new one. It stays until SelectPopupItem().
+	const POPUP *TakePopup(void);
+	bool TakePopupClosed(void);				//The page closed it by itself.
+	void SelectPopupItem(int iIndex);		//-1 for none.
 
 } // namespace Engine
 

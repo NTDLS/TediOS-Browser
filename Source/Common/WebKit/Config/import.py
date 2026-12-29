@@ -148,7 +148,8 @@ def main(source, build):
             content = file.read()
         candidates = named[os.path.basename(path).lower()] + [other for other in files
             if os.path.basename(other) == os.path.basename(path) and 'DerivedSources' in other]
-        for candidate in candidates:
+        # Two ports can have the same text in a header: that of TediOS is the one.
+        for candidate in sorted(candidates, key=lambda path: 'tedios' not in path.lower()):
             with open(candidate, 'rb') as file:
                 if file.read() == content:
                     return candidate

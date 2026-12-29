@@ -18,169 +18,140 @@
 
 #define DEFAULT_HOME		"Start.html"
 #define DEFAULT_SEARCH		"https://frogfind.com/?q=%s"
-#define DEFAULT_HISTORY		200
-#define MAX_HISTORY			2000
+#define DEFAULT_HISTORY		5000
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-PageList::PageList(const char *sFile, uint uMaximum)
-{
-	AppSettings::GetPath(BROWSER_NAME, sFile, this->sPath);
-	this->pPages = NULL;
-	this->uCount = 0;
-	this->uSize = 0;
-	this->uMaximum = uMaximum;
-}
-
-PageList::~PageList(void)
-{
-	this->Clear();
-	free(this->pPages);
-}
-
-void PageList::Clear(void)
-{
-	while(this->uCount)
-	{
-		free(this->pPages[--this->uCount].sUrl);
-	}
-}
-
-void PageList::Remove(uint uIndex)
-{
-	if(uIndex < this->uCount)
-	{
-		free(this->pPages[uIndex].sUrl);
-		this->uCount--;
-		memmove(&this->pPages[uIndex], &this->pPages[uIndex + 1], (this->uCount - uIndex) * sizeof(PAGE));
-	}
-}
-
-int PageList::Find(const char *sUrl) const
-{
-	for(uint uPage = 0; uPage < this->uCount; uPage++)
-	{
-		if(strcmp(this->pPages[uPage].sUrl, sUrl) == 0)
-		{
-			return uPage;
-		}
-	}
-	return -1;
-}
-
-bool PageList::Append(const char *sTitle, const char *sUrl, const char *sTime)
-{
-	if(!this->uMaximum)
-	{
-		return true;
-	}
-	while(this->uCount >= this->uMaximum)
-	{
-		this->Remove(0);
-	}
-	if(this->uCount == this->uSize)
-	{
-		const uint uNew = this->uSize ? this->uSize * 2 : 32;
-		PAGE *pNew = (PAGE *)realloc(this->pPages, uNew * sizeof(PAGE));
-		if(!pNew)
-		{
-			return false;
-		}
-		this->pPages = pNew;
-		this->uSize = uNew;
-	}
-	PAGE *pPage = &this->pPages[this->uCount];
-	pPage->sUrl = CopyString(sUrl);
-	if(!pPage->sUrl)
-	{
-		return false;
-	}
-	CopyText(pPage->sTitle, sizeof(pPage->sTitle), *sTitle ? sTitle : sUrl);
-	CopyText(pPage->sTime, sizeof(pPage->sTime), sTime);
-	this->uCount++;
-	return true;
-}
-
-void PageList::Add(const char *sTitle, const char *sUrl)
+//The date and the time of now, as the database keeps them: they sort as text.
+static void Now(char *sOut, uint uSize)
 {
 	SystemDate Date;
 	SystemTime Time;
-	char sTime[20];
 	GetDate(&Date);
 	GetTime(&Time);
-	snprintf(sTime, sizeof(sTime), "%04u-%02u-%02u %02u:%02u", (uint)Date.Year, (uint)Date.Month, (uint)Date.Date, (uint)Time.Hour, (uint)Time.Minute);
-	this->Append(sTitle, sUrl, sTime);
+	snprintf(sOut, uSize, "%04u-%02u-%02u %02u:%02u:%02u", (uint)Date.Year, (uint)Date.Month, (uint)Date.Date, (uint)Time.Hour, (uint)Time.Minute, (uint)Time.Second);
 }
 
-void PageList::Load(void)
+bool BrowserStore::Open(char *sError, uint uSize)
 {
-	DataDocument Data;
-	this->Clear();
-	if(!Data.Load(this->sPath))
+	char sPath[APPLICATION_MAX_PATH];
+	AppSettings::GetPath(BROWSER_NAME, "Browser.db", sPath);
+	TextBuffer Path;
+	Charset::FontToUTF8(&Path, sPath);
+	const bool bOpened = this->Db.Open(Path.Text()) && this->Db.ExecuteScript(
+		"CREATE TABLE IF NOT EXISTS Bookmarks (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL, Url TEXT NOT NULL UNIQUE, Time TEXT NOT NULL);"
+		"CREATE TABLE IF NOT EXISTS History (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL, Url TEXT NOT NULL UNIQUE, Time TEXT NOT NULL, Visits INTEGER NOT NULL);"
+		"CREATE INDEX IF NOT EXISTS HistoryTime ON History (Time);"
+		"CREATE TABLE IF NOT EXISTS Downloads (Id INTEGER PRIMARY KEY, Url TEXT NOT NULL, Path TEXT NOT NULL, Time TEXT NOT NULL,"
+		" Received INTEGER NOT NULL, Size INTEGER NOT NULL, State INTEGER NOT NULL);");
+	if(!bOpened)
 	{
-		return;
+		snprintf(sError, uSize, "%s: %s", sPath, this->Db.GetError());
+		this->Db.Close();
+		return false;
 	}
-	const DataNode *pPages = Data.Find("pages");
-	for(const DataNode *pPage = pPages ? pPages->First() : NULL; pPage; pPage = pPage->Next())
-	{
-		const DataNode *pUrl = pPage->Child("url");
-		const DataNode *pTitle = pPage->Child("title");
-		const DataNode *pTime = pPage->Child("time");
-		if(pUrl && pUrl->Text())
-		{
-			TextBuffer Title;
-			Charset::UTF8ToFont(&Title, (pTitle && pTitle->Text()) ? pTitle->Text() : "");
-			this->Append(Title.Text(), pUrl->Text(), (pTime && pTime->Text()) ? pTime->Text() : "");
-		}
-	}
+	SQLiteParameters Parameters;
+	Parameters.Add("@Running", (int)DOWNLOAD_RUNNING);
+	Parameters.Add("@Failed", (int)DOWNLOAD_FAILED);
+	this->Db.Execute("UPDATE Downloads SET State = @Failed WHERE State = @Running", &Parameters);
+	return true;
 }
 
-//Between double quotes, as YAML wants it.
-static void AddQuoted(TextBuffer *pOut, const char *sText)
+bool BrowserStore::HasBookmark(const char *sUrl)
 {
-	pOut->Add('"');
-	for(; *sText; sText++)
-	{
-		if(*sText == '"' || *sText == '\\')
-		{
-			pOut->Add('\\');
-		}
-		pOut->Add((byte)*sText < ' ' ? ' ' : *sText);
-	}
-	pOut->Add('"');
+	SQLiteParameters Parameters;
+	Parameters.Add("@Url", sUrl);
+	SQLiteRecordSet Rows;
+	return this->Db.ExecuteQuery(&Rows, "SELECT Id FROM Bookmarks WHERE Url = @Url", &Parameters) && Rows.Next();
 }
 
-//A new file that then takes the place of the old one, so that a full disk does not lose the list.
-bool PageList::Save(void)
+bool BrowserStore::AddBookmark(const char *sTitle, const char *sUrl)
 {
-	TextBuffer Out;
-	Out.Add("# Browser writes this file.\r\npages:\r\n");
-	for(uint uPage = 0; uPage < this->uCount; uPage++)
-	{
-		TextBuffer Title;
-		Charset::FontToUTF8(&Title, this->pPages[uPage].sTitle);
-		Out.Add("  - title: ");
-		AddQuoted(&Out, Title.Text());
-		Out.Add("\r\n    url: ");
-		AddQuoted(&Out, this->pPages[uPage].sUrl);
-		Out.Add("\r\n    time: ");
-		AddQuoted(&Out, this->pPages[uPage].sTime);
-		Out.Add("\r\n");
-	}
+	char sTime[24];
+	Now(sTime, sizeof(sTime));
+	SQLiteParameters Parameters;
+	Parameters.Add("@Title", sTitle);
+	Parameters.Add("@Url", sUrl);
+	Parameters.Add("@Time", sTime);
+	return this->Db.Execute("INSERT INTO Bookmarks (Title, Url, Time) VALUES (@Title, @Url, @Time)", &Parameters);
+}
 
-	char sTemporary[APPLICATION_MAX_PATH];
-	File Output;
-	if(!FileSystem::MakeTemporary(this->sPath, sTemporary) || !Output.Open(sTemporary, FILE_WRITE | FILE_CREATE | FILE_TRUNCATE))
+bool BrowserStore::RemoveBookmark(long long iId)
+{
+	SQLiteParameters Parameters;
+	Parameters.Add("@Id", iId);
+	return this->Db.Execute("DELETE FROM Bookmarks WHERE Id = @Id", &Parameters);
+}
+
+void BrowserStore::AddVisit(const char *sTitle, const char *sUrl, uint uMaximum)
+{
+	char sTime[24];
+	Now(sTime, sizeof(sTime));
+	SQLiteParameters Parameters;
+	Parameters.Add("@Title", *sTitle ? sTitle : sUrl);
+	Parameters.Add("@Url", sUrl);
+	Parameters.Add("@Time", sTime);
+	this->Db.Execute("INSERT INTO History (Title, Url, Time, Visits) VALUES (@Title, @Url, @Time, 1)"
+		" ON CONFLICT (Url) DO UPDATE SET Title = @Title, Time = @Time, Visits = Visits + 1", &Parameters);
+	SQLiteParameters Limit;
+	Limit.Add("@Maximum", uMaximum);
+	this->Db.Execute("DELETE FROM History WHERE Id IN (SELECT Id FROM History ORDER BY Time DESC, Id DESC LIMIT -1 OFFSET @Maximum)", &Limit);
+}
+
+bool BrowserStore::ClearHistory(void)
+{
+	return this->Db.Execute("DELETE FROM History");
+}
+
+long long BrowserStore::AddDownload(const char *sUrl, const char *sPath, long long iSize)
+{
+	char sTime[24];
+	Now(sTime, sizeof(sTime));
+	SQLiteParameters Parameters;
+	Parameters.Add("@Url", sUrl);
+	Parameters.Add("@Path", sPath);
+	Parameters.Add("@Time", sTime);
+	Parameters.Add("@Size", iSize);
+	Parameters.Add("@State", (int)DOWNLOAD_RUNNING);
+	return this->Db.Execute("INSERT INTO Downloads (Url, Path, Time, Received, Size, State) VALUES (@Url, @Path, @Time, 0, @Size, @State)",
+		&Parameters) ? this->Db.GetLastInsertId() : 0;
+}
+
+void BrowserStore::SetDownload(long long iId, DOWNLOADSTATE State, long long iReceived, long long iSize)
+{
+	SQLiteParameters Parameters;
+	Parameters.Add("@Id", iId);
+	Parameters.Add("@State", (int)State);
+	Parameters.Add("@Received", iReceived);
+	Parameters.Add("@Size", iSize);
+	this->Db.Execute("UPDATE Downloads SET State = @State, Received = @Received, Size = @Size WHERE Id = @Id", &Parameters);
+}
+
+void BrowserStore::RemoveDownload(long long iId)
+{
+	SQLiteParameters Parameters;
+	Parameters.Add("@Id", iId);
+	this->Db.Execute("DELETE FROM Downloads WHERE Id = @Id", &Parameters);
+}
+
+void BrowserStore::ClearDownloads(void)
+{
+	SQLiteParameters Parameters;
+	Parameters.Add("@Running", (int)DOWNLOAD_RUNNING);
+	this->Db.Execute("DELETE FROM Downloads WHERE State <> @Running", &Parameters);
+}
+
+bool BrowserStore::FindDownload(long long iId, char *sPath, uint uSize, DOWNLOADSTATE *pState)
+{
+	SQLiteParameters Parameters;
+	Parameters.Add("@Id", iId);
+	SQLiteRecordSet Rows;
+	if(!this->Db.ExecuteQuery(&Rows, "SELECT Path, State FROM Downloads WHERE Id = @Id", &Parameters) || !Rows.Next())
 	{
 		return false;
 	}
-	const bool bWritten = Output.Write(Out.Text(), Out.Length()) == Out.Length();
-	Output.Close();
-	if(!bWritten || !FileSystem::Replace(sTemporary, this->sPath))
-	{
-		FileSystem::DeleteFile(sTemporary);
-		return false;
-	}
+	CopyText(sPath, uSize, Rows.GetString("Path"));
+	*pState = (DOWNLOADSTATE)Rows.GetInt("State");
 	return true;
 }
 

@@ -77,6 +77,16 @@ WKPageRef WKViewGetPage(WKViewRef view)
     return WebKit::toAPI(WebKit::toImpl(view)->page());
 }
 
+void WKViewSetPopupMenuCallbacks(WKViewRef view, WKViewShowPopupMenuCallback show, WKViewHidePopupMenuCallback hide, const void* clientInfo)
+{
+    WebKit::toImpl(view)->setPopupMenuCallbacks(show, hide, clientInfo);
+}
+
+void WKViewPopupMenuSelect(WKViewRef view, int index)
+{
+    WebKit::toImpl(view)->popupMenuSelected(index);
+}
+
 void WKViewSetSize(WKViewRef view, WKSize viewSize)
 {
     WebKit::toImpl(view)->setViewSize(WebKit::toIntSize(viewSize));

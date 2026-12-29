@@ -41,6 +41,18 @@ WK_EXPORT void WKViewSetViewClient(WKViewRef, const WKViewClientBase*);
 
 WK_EXPORT WKPageRef WKViewGetPage(WKViewRef);
 
+// The drop-down lists of a page are displayed by the application. The items are UTF-8, the flags are kWKViewPopupItem*.
+enum {
+    kWKViewPopupItemEnabled = 1,
+    kWKViewPopupItemLabel = 2,
+    kWKViewPopupItemSeparator = 4,
+};
+typedef void (*WKViewShowPopupMenuCallback)(WKViewRef view, WKRect rect, const char* const* items, const unsigned char* flags, unsigned count, int selected, const void* clientInfo);
+typedef void (*WKViewHidePopupMenuCallback)(WKViewRef view, const void* clientInfo);
+WK_EXPORT void WKViewSetPopupMenuCallbacks(WKViewRef, WKViewShowPopupMenuCallback, WKViewHidePopupMenuCallback, const void* clientInfo);
+// What the user chose: -1 for nothing.
+WK_EXPORT void WKViewPopupMenuSelect(WKViewRef, int index);
+
 WK_EXPORT void WKViewSetSize(WKViewRef, WKSize viewSize);
 
 WK_EXPORT void WKViewSetFocus(WKViewRef, bool);

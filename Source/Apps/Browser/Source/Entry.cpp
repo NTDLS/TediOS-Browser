@@ -3,7 +3,8 @@
     Browser: displays web pages with WebKit, over HTTP and HTTPS, and from the disk.
         BROWSER            Displays the home page.
         BROWSER <address>  Displays this page: "example.com", "http://10.0.0.5:8080/a.html" or the path of a file.
-    Its settings, bookmarks and history are next to it, in Apps\Browser, and cookies and the cache are in Apps\Browser\Web.
+    Its settings are next to it, in Apps\Browser, with Browser.db, which has the bookmarks, the history and the downloads. Cookies
+    and the cache are in Apps\Browser\Web.
 
     WebKit runs pages and talks to servers in processes of their own. Those are this application, too: it starts itself with
         --web or --network.

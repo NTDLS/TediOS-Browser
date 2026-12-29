@@ -3,12 +3,14 @@
 #define _BROWSER_BROWSERFORM_H_
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
-    The form of the browser: the menu, the buttons, the address, the page and the status bar.
+    The form of the browser: the menu, the buttons, the address, the tabs, the page and the status bar.
 */
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "BrowserFormDesign.h"
 #include "BrowserData.h"
+#include "Engine.h"
+#include "PopupList.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -30,8 +32,16 @@ protected:
 
 private:
 	void Open(const char *sUrl);
+	void NewTab(const char *sUrl);					//"" for the home page.
+	void CloseTab(int iIndex);						//Closing the last one closes the form.
+	bool OpenLinkInTab(void);						//The link under the mouse. False if there is none.
+	void SyncTabs(void);							//The tab strip shows what the engine has.
+	void HandleRequest(void);						//A dialog that a page asks for.
+	void SaveDownload(const Engine::REQUEST *pRequest);
+	void ShowPopup(const Engine::POPUP *pPopup);
+	void ClosePopup(int iChoice);					//-1 for none.
 	void ShowAbout(const char *sUrl);				//One of the pages that the browser makes.
-	void ListPage(const PageList *pList, bool bHistory, TextBuffer *pOut);
+	void ListPage(bool bHistory, TextBuffer *pOut);
 	void UpdateAddress(void);
 	void UpdateButtons(void);
 	void UpdateStatus(void);
@@ -53,10 +63,24 @@ private:
 	void OnHistory(Component *pSender);
 	void OnMarksOpening(Component *pSender);
 	void OnAbout(Component *pSender);
+	void OnNewTab(Component *pSender);
+	void OnCloseTab(Component *pSender);
+	void OnNextTab(Component *pSender);
+	void OnTabSelected(Component *pSender);
+	void OnTabClose(Component *pSender);
+	void OnDownloads(Component *pSender);
+	void OnLinkClicked(Component *pSender);
+	void OnPopupChosen(Component *pSender);
+	void OnPopupDismissed(Component *pSender);
 
 	BrowserSettings Settings;
-	PageList Marks;
-	PageList History;
+	BrowserStore Store;
+	PopupList Popup;
+	long long iMarkIds[MAX_MENU_MARKS];	//The bookmarks of the menu.
+	bool bSyncing = false;			//The tab strip is being filled.
+	bool bAsking = false;			//A dialog of a page is open.
+	unsigned uTabIds[ENGINE_MAX_TABS];	//Of the tabs in the strip.
+	int iTabs = 0;
 
 	char sShownUrl[URL_MAX];			//What the address and the title show.
 	char sShownTitle[256];

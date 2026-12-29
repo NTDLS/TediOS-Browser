@@ -1,0 +1,69 @@
+Text: Downloads
+ClientSize: [640, 320]
+MinimumSize: [480, 200]
+AcceptButton: CloseButton
+CancelButton: CloseButton
+Controls:
+  List:
+    Type: ListView
+    Location: [10, 10]
+    Size: [620, 262]
+    Anchor: [Left, Top, Right, Bottom]
+    SelectedRowChanged: OnSelected
+    RowActivated: OnOpen
+    Columns:
+      NameColumn:
+        Text: File
+        Width: 250
+      StatusColumn:
+        Text: Status
+        Width: 170
+      TimeColumn:
+        Text: Started
+        Width: 130
+  OpenButton:
+    Type: Button
+    Text: "&Open"
+    Location: [10, 282]
+    Size: [80, 28]
+    Anchor: [Left, Bottom]
+    Click: OnOpen
+  FolderButton:
+    Type: Button
+    Text: Open &folder
+    Location: [96, 282]
+    Size: [100, 28]
+    Anchor: [Left, Bottom]
+    Click: OnFolder
+  CancelDownloadButton:
+    Type: Button
+    Text: "&Cancel"
+    Location: [202, 282]
+    Size: [80, 28]
+    Anchor: [Left, Bottom]
+    Click: OnCancel
+  RemoveButton:
+    Type: Button
+    Text: "&Remove"
+    Location: [288, 282]
+    Size: [80, 28]
+    Anchor: [Left, Bottom]
+    Click: OnRemove
+  ClearButton:
+    Type: Button
+    Text: C&lear list
+    Location: [374, 282]
+    Size: [90, 28]
+    Anchor: [Left, Bottom]
+    Click: OnClear
+  CloseButton:
+    Type: Button
+    Text: Close
+    DialogResult: Cancel
+    Location: [550, 282]
+    Size: [80, 28]
+    Anchor: [Right, Bottom]
+  Tick:
+    Type: Timer
+    Interval: 500
+    Tick: OnTick

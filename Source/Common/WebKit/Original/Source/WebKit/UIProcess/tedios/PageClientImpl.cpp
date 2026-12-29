@@ -45,6 +45,36 @@ namespace WebKit {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(PageClientImpl);
 
+namespace {
+
+// Gives a drop-down list to the view, which has the application display it.
+class WebPopupMenuProxyTediOS final : public WebPopupMenuProxy {
+public:
+    WebPopupMenuProxyTediOS(Client& client, TediOSWebView& view)
+        : WebPopupMenuProxy(client)
+        , m_view(view)
+    {
+    }
+
+private:
+    void showPopupMenu(const WebCore::IntRect& rect, WebCore::TextDirection, double, const Vector<WebPopupItem>& items, const PlatformPopupMenuData&, int32_t selectedIndex) final
+    {
+        m_view.showPopupMenu(*this, rect, items, selectedIndex);
+    }
+
+    void hidePopupMenu() final { m_view.hidePopupMenu(*this); }
+
+    void select(int32_t index) final
+    {
+        if (auto* client = this->client())
+            client->valueChangedForPopupMenu(this, index);
+    }
+
+    TediOSWebView& m_view;
+};
+
+}
+
 PageClientImpl::PageClientImpl(TediOSWebView& view)
     : m_view(view)
 {
@@ -213,10 +243,9 @@ void PageClientImpl::doneWithTouchEvent(const WebTouchEvent& event, bool wasEven
 }
 #endif // ENABLE(TOUCH_EVENTS)
 
-RefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(WebPageProxy&  pageProxy)
+RefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(WebPageProxy& pageProxy)
 {
-    notImplemented();
-    return { };
+    return adoptRef(*new WebPopupMenuProxyTediOS(pageProxy.popupMenuClient(), m_view));
 }
 
 #if USE(GRAPHICS_LAYER_WC)

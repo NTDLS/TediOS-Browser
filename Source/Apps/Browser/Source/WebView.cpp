@@ -138,6 +138,16 @@ void WebView::SendMouse(int iAction, const MOUSEEVENT *pMouse)
 void WebView::OnMouseDown(const MOUSEEVENT *pMouse)
 {
 	this->Focus();
+	if((pMouse->uChanged & MOUSEBUTTON_MIDDLE) || ((pMouse->uChanged & MOUSEBUTTON_LEFT) && (pMouse->uModifiers & KEYMOD_CTRL)))
+	{
+		this->bHandled = false;
+		this->LinkClicked.Raise(this);
+		if(this->bHandled)
+		{
+			this->uTaken |= pMouse->uChanged;
+			return;
+		}
+	}
 	const uint uNow = GetTickCount();
 	const bool bAgain = uNow - this->uLastClick < DOUBLE_CLICK_MS && abs(pMouse->iX - this->iLastX) <= DOUBLE_CLICK_PIXELS
 		&& abs(pMouse->iY - this->iLastY) <= DOUBLE_CLICK_PIXELS;
@@ -150,6 +160,11 @@ void WebView::OnMouseDown(const MOUSEEVENT *pMouse)
 
 void WebView::OnMouseUp(const MOUSEEVENT *pMouse)
 {
+	if(this->uTaken & pMouse->uChanged)
+	{
+		this->uTaken &= ~pMouse->uChanged;
+		return;
+	}
 	this->SendMouse(Engine::MOUSE_UP, pMouse);
 }
 

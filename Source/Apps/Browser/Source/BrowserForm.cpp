@@ -13,7 +13,8 @@
 #include "Common/Text/Text.h"
 
 #include "BrowserForm.h"
-#include "Engine.h"
+#include "DownloadsForm.h"
+#include "SigninForm.h"
 #include "Resources.h"
 #include "TOSVersion.H"
 
@@ -27,6 +28,7 @@ static const char gPageStyle[] = "<meta charset=utf-8><style>body{font-family:sa
 
 bool AddressBox::OnKeyDown(const KEYPRESS *pKey)
 {
+	this->bJustFocused = false;
 	if(pKey->uKey == KEY_RETURN || pKey->uKey == KEY_ESCAPE)
 	{
 		(pKey->uKey == KEY_RETURN ? this->Enter : this->Leave).Raise(this);
@@ -38,21 +40,80 @@ bool AddressBox::OnKeyDown(const KEYPRESS *pKey)
 void AddressBox::OnGotFocus(void)
 {
 	this->SelectAll();
+	this->bJustFocused = true;
 	TextBox::OnGotFocus();
+}
+
+//The click that gives it the focus selects all of the address, and does not place the caret.
+void AddressBox::OnMouseDown(const MOUSEEVENT *pMouse)
+{
+	if(this->bJustFocused && (pMouse->uChanged & MOUSEBUTTON_LEFT))
+	{
+		this->bJustFocused = false;
+		this->bIgnoreDrag = true;
+		this->SelectAll();
+		return;
+	}
+	this->bJustFocused = false;
+	TextBox::OnMouseDown(pMouse);
+}
+
+void AddressBox::OnMouseMove(const MOUSEEVENT *pMouse)
+{
+	if(!(pMouse->uButtons & MOUSEBUTTON_LEFT))
+	{
+		this->bIgnoreDrag = false;
+	}
+	if(!this->bIgnoreDrag)
+	{
+		TextBox::OnMouseMove(pMouse);
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-BrowserForm::BrowserForm(void) : Marks("Bookmarks.yaml", 1000), History("History.yaml", 0)
+void PopupList::OnMouseUp(const MOUSEEVENT *pMouse)
+{
+	ListBox::OnMouseUp(pMouse);
+	if((pMouse->uChanged & MOUSEBUTTON_LEFT) && pMouse->iX >= 0 && pMouse->iX < this->Width() - 18 && pMouse->iY >= 0 && pMouse->iY < this->Height())
+	{
+		this->Chosen.Raise(this);
+	}
+}
+
+bool PopupList::OnKeyDown(const KEYPRESS *pKey)
+{
+	if(pKey->uKey == KEY_RETURN || pKey->uKey == KEY_ESCAPE)
+	{
+		(pKey->uKey == KEY_RETURN ? this->Chosen : this->Dismissed).Raise(this);
+		return true;
+	}
+	return ListBox::OnKeyDown(pKey);
+}
+
+void PopupList::OnLostFocus(void)
+{
+	ListBox::OnLostFocus();
+	this->Dismissed.Raise(this);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+BrowserForm::BrowserForm(void)
 {
 	this->sShownUrl[0] = '\0';
 	this->sShownTitle[0] = '\0';
-	this->OnMarksOpening(NULL);	//The shortcuts have to work before it is opened.
-
 	this->Address.SetMaxLength(URL_MAX - 1);
 	this->Address.Enter.Add(this, &BrowserForm::OnAddress);
 	this->Address.Leave.Add(this, &BrowserForm::OnAddressLeave);
 	this->FilesDropped.Add(this, &BrowserForm::OnFilesDropped);
+	this->Tabs.SetCloseButtons(true);
+	this->View.LinkClicked.Add(this, &BrowserForm::OnLinkClicked);
+	this->Popup.SetVisible(false);
+	this->Popup.SetBorder(true);
+	this->Popup.Chosen.Add(this, &BrowserForm::OnPopupChosen);
+	this->Popup.Dismissed.Add(this, &BrowserForm::OnPopupDismissed);
+	this->Add(&this->Popup);	//Last, so that it is over the page.
 	this->View.Focus();
 }
 
@@ -71,9 +132,11 @@ bool BrowserForm::Start(const char *sAddress)
 	{
 		this->Status.SetText(sError);
 	}
-	this->Marks.Load();
-	this->History.SetMaximum(this->Settings.uHistory);
-	this->History.Load();
+	if(!this->Store.Open(sError, sizeof(sError)))
+	{
+		MessageBox::Show(this, sError, "Browser", MB_OK, ICON_ERROR);
+	}
+	this->OnMarksOpening(NULL);	//The shortcuts have to work before it is opened.
 
 	//Cookies, the cache and what pages keep.
 	AppSettings::GetPath(BROWSER_NAME, "Web", sDirectory);
@@ -82,7 +145,12 @@ bool BrowserForm::Start(const char *sAddress)
 	{
 		return false;
 	}
+	if(Engine::NewTab() < 0)
+	{
+		return false;
+	}
 	this->View.Attach();
+	this->SyncTabs();
 	this->Tick.Start();
 
 	if(*sAddress && FullPath(sAddress, sFull) && FileSystem::GetFileInfo(sFull, &Info) && Url::FromPath(sFull, sUrl))
@@ -112,6 +180,7 @@ void BrowserForm::Open(const char *sUrl)
 void BrowserForm::OnTick(Component *pSender)
 {
 	Engine::Cycle();
+	this->SyncTabs();
 	this->View.Refresh();
 
 	char sUrl[URL_MAX];
@@ -122,15 +191,24 @@ void BrowserForm::OnTick(Component *pSender)
 	}
 	if(Engine::TakeVisit(sUrl, sizeof(sUrl), sTitle, sizeof(sTitle)) && Url::IsWeb(sUrl) && this->Settings.uHistory)
 	{
-		TextBuffer Title;
-		Charset::UTF8ToFont(&Title, sTitle);
-		const int iBefore = this->History.Find(sUrl);
-		if(iBefore >= 0)
-		{
-			this->History.Remove(iBefore);
-		}
-		this->History.Add(Title.Text(), sUrl);
-		this->History.Save();
+		this->Store.AddVisit(sTitle, sUrl, this->Settings.uHistory);
+	}
+	long long iRecord;
+	long long iReceived;
+	long long iSize;
+	Engine::TRANSFER State;
+	while(Engine::TakeTransfer(&iRecord, &State, &iReceived, &iSize))
+	{
+		this->Store.SetDownload(iRecord, (DOWNLOADSTATE)State, iReceived, iSize);
+	}
+	const Engine::POPUP *pPopup = Engine::TakePopup();
+	if(pPopup)
+	{
+		this->ShowPopup(pPopup);
+	}
+	if(Engine::TakePopupClosed())
+	{
+		this->ClosePopup(-1);
 	}
 	this->UpdateButtons();
 	this->UpdateAddress();
@@ -143,6 +221,305 @@ void BrowserForm::OnTick(Component *pSender)
 		Charset::UTF8ToFont(&Message, sMessage);
 		MessageBox::Show(this, Message.Text(), "Browser", MB_OK, ICON_INFORMATION);
 	}
+	this->HandleRequest();
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void BrowserForm::SyncTabs(void)
+{
+	const int iCount = Engine::TabCount();
+	bool bSame = iCount == this->iTabs;
+	for(int i = 0; bSame && i < iCount; i++)
+	{
+		bSame = this->uTabIds[i] == Engine::TabId(i);
+	}
+	this->bSyncing = true;
+	if(!bSame)
+	{
+		this->Tabs.Clear();
+		for(int i = 0; i < iCount; i++)
+		{
+			this->Tabs.Add("");
+			this->uTabIds[i] = Engine::TabId(i);
+		}
+		this->iTabs = iCount;
+	}
+	for(int i = 0; i < iCount; i++)
+	{
+		char sTitle[ENGINE_TITLE_MAX];
+		Engine::TabTitle(i, sTitle, sizeof(sTitle));
+		TextBuffer Title;
+		Charset::UTF8ToFont(&Title, *sTitle ? sTitle : "New tab");
+		//A tab has room for a part of a long title.
+		char sShort[28];
+		CopyText(sShort, sizeof(sShort), Title.Text());
+		if(Title.Length() >= sizeof(sShort))
+		{
+			strcpy(sShort + sizeof(sShort) - 4, "...");
+		}
+		if(strcmp(this->Tabs.TabText(i), sShort) != 0)
+		{
+			this->Tabs.SetTabText(i, sShort);
+		}
+	}
+	const int iSelected = Engine::SelectedTab();
+	const bool bSwitched = this->Tabs.SelectedIndex() != iSelected;
+	if(bSwitched)
+	{
+		this->Tabs.SetSelectedIndex(iSelected);
+	}
+	this->bSyncing = false;
+	//The page of another tab was opened by the page: it has the focus.
+	if(!bSame && bSwitched)
+	{
+		this->ClosePopup(-1);
+		this->View.Focus();
+	}
+}
+
+void BrowserForm::NewTab(const char *sUrl)
+{
+	this->ClosePopup(-1);
+	if(Engine::NewTab() < 0)
+	{
+		MessageBox::Show(this, "No more tabs can be opened.", "Browser", MB_OK, ICON_INFORMATION);
+		return;
+	}
+	this->SyncTabs();
+	this->View.Focus();
+	this->Open(*sUrl ? sUrl : this->Settings.sHome);
+}
+
+void BrowserForm::CloseTab(int iIndex)
+{
+	if(Engine::TabCount() <= 1)
+	{
+		this->Close();
+		return;
+	}
+	this->ClosePopup(-1);
+	Engine::CloseTab(iIndex);
+	this->SyncTabs();
+	this->View.Focus();
+}
+
+void BrowserForm::OnNewTab(Component *pSender)
+{
+	this->NewTab("");
+	this->Address.Focus();
+	this->Address.SelectAll();
+}
+
+void BrowserForm::OnCloseTab(Component *pSender)
+{
+	this->CloseTab(Engine::SelectedTab());
+}
+
+void BrowserForm::OnNextTab(Component *pSender)
+{
+	if(Engine::TabCount() > 1)
+	{
+		this->ClosePopup(-1);
+		Engine::SelectTab((Engine::SelectedTab() + 1) % Engine::TabCount());
+		this->SyncTabs();
+		this->View.Focus();
+	}
+}
+
+void BrowserForm::OnTabSelected(Component *pSender)
+{
+	if(!this->bSyncing)
+	{
+		this->ClosePopup(-1);
+		Engine::SelectTab(this->Tabs.SelectedIndex());
+		this->View.Focus();
+	}
+}
+
+void BrowserForm::OnTabClose(Component *pSender)
+{
+	this->CloseTab(this->Tabs.ClosingIndex());
+}
+
+//A link that is clicked with Ctrl or the middle button.
+void BrowserForm::OnLinkClicked(Component *pSender)
+{
+	if(this->OpenLinkInTab())
+	{
+		this->View.SetHandled();
+	}
+}
+
+bool BrowserForm::OpenLinkInTab(void)
+{
+	char sLink[ENGINE_URL_MAX];
+	Engine::Hover(sLink, sizeof(sLink));
+	if(!*sLink || !Url::IsWeb(sLink))
+	{
+		return false;
+	}
+	this->NewTab(sLink);
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void BrowserForm::HandleRequest(void)
+{
+	Engine::REQUEST *pRequest = this->bAsking ? NULL : (Engine::REQUEST *)malloc(sizeof(Engine::REQUEST));
+	if(!pRequest || !Engine::TakeRequest(pRequest))
+	{
+		free(pRequest);
+		return;
+	}
+	this->bAsking = true;
+	TextBuffer Text;
+	TextBuffer Default;
+	Charset::UTF8ToFont(&Text, pRequest->sText);
+	Charset::UTF8ToFont(&Default, pRequest->sDefault);
+	switch(pRequest->Type)
+	{
+		case Engine::REQUEST_ALERT:
+			MessageBox::Show(this, Text.Text(), "The page says", MB_OK, ICON_INFORMATION);
+			Engine::Answer(pRequest->uId, true, NULL, NULL);
+			break;
+		case Engine::REQUEST_CONFIRM:
+			Engine::Answer(pRequest->uId, MessageBox::Show(this, Text.Text(), "The page asks", MB_OKCANCEL, ICON_QUESTION) == DIALOG_OK, NULL, NULL);
+			break;
+		case Engine::REQUEST_PROMPT:
+		{
+			char sValue[512];
+			CopyText(sValue, sizeof(sValue), Default.Text());
+			const bool bOk = InputBox::Show(this, "The page asks", Text.Text(), sValue, sizeof(sValue));
+			TextBuffer Value;
+			Charset::FontToUTF8(&Value, sValue);
+			Engine::Answer(pRequest->uId, bOk, Value.Text(), NULL);
+			break;
+		}
+		case Engine::REQUEST_SIGNIN:
+		{
+			SigninForm Signin;
+			char sPrompt[256];
+			snprintf(sPrompt, sizeof(sPrompt), "%s%s asks for a name and a password.", pRequest->bAgain ? "That was not accepted. " : "", Text.Text());
+			Signin.SetPrompt(sPrompt);
+			const bool bOk = Signin.ShowDialog(this) == DIALOG_OK;
+			TextBuffer Name;
+			TextBuffer Password;
+			Charset::FontToUTF8(&Name, Signin.UserName());
+			Charset::FontToUTF8(&Password, Signin.UserPassword());
+			Engine::Answer(pRequest->uId, bOk, Name.Text(), Password.Text());
+			break;
+		}
+		case Engine::REQUEST_DOWNLOAD:
+			this->SaveDownload(pRequest);
+			break;
+	}
+	free(pRequest);
+	this->bAsking = false;
+}
+
+//Asks where the file goes, and starts the download there.
+void BrowserForm::SaveDownload(const Engine::REQUEST *pRequest)
+{
+	//The downloads are kept on the disk of the browser.
+	char sDirectory[APPLICATION_MAX_PATH];
+	snprintf(sDirectory, sizeof(sDirectory), "%c:\\Downloads", GetApplicationPath()[0]);
+	FileSystem::CreateDirectory(sDirectory);
+
+	//A name from a server must not name a directory.
+	TextBuffer Name;
+	Charset::UTF8ToFont(&Name, pRequest->sText);
+	char sName[FILE_MAX_NAME];
+	CopyText(sName, sizeof(sName), Name.Length() ? Name.Text() : "download");
+	for(char *pChar = sName; *pChar; pChar++)
+	{
+		if(strchr("\\/:*?\"<>|", *pChar) || (byte)*pChar < ' ')
+		{
+			*pChar = '_';
+		}
+	}
+
+	SaveFileDialog Dialog;
+	SYSFILEINFO Info;
+	Dialog.SetDirectory(sDirectory);
+	Dialog.SetFileName(sName);
+	if(Dialog.ShowDialog(this) != DIALOG_OK
+		|| (FileSystem::GetFileInfo(Dialog.FileName(), &Info) && (MessageBox::Show(this, "Replace the file that is there?", "Download", MB_YESNO, ICON_QUESTION) != DIALOG_YES
+			|| !FileSystem::DeleteFile(Dialog.FileName()))))
+	{
+		Engine::Answer(pRequest->uId, false, NULL, NULL);
+		return;
+	}
+	TextBuffer Path;
+	Charset::FontToUTF8(&Path, Dialog.FileName());
+	const long long iRecord = this->Store.AddDownload(pRequest->sDefault, Path.Text(), pRequest->iSize);
+	if(!iRecord)
+	{
+		Engine::Answer(pRequest->uId, false, NULL, NULL);
+		return;
+	}
+	Engine::AnswerDownload(pRequest->uId, Path.Text(), iRecord);
+	this->OnDownloads(NULL);
+}
+
+void BrowserForm::OnDownloads(Component *pSender)
+{
+	DownloadsForm Form(&this->Store);
+	Form.ShowDialog(this);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void BrowserForm::ShowPopup(const Engine::POPUP *pPopup)
+{
+	this->Popup.Clear();
+	int iWidth = pPopup->iWidth;
+	for(unsigned u = 0; u < pPopup->uCount; u++)
+	{
+		TextBuffer Item;
+		Charset::UTF8ToFont(&Item, pPopup->pItems[u]);
+		this->Popup.Add((pPopup->pFlags[u] & 4) ? "----------" : Item.Text());
+		const int iItem = this->Popup.ItemWidth((int)u) + 30;
+		iWidth = (iItem > iWidth) ? iItem : iWidth;
+	}
+	const int iRows = (pPopup->uCount < 12) ? (int)pPopup->uCount : 12;
+	const int iHeight = iRows * this->Popup.RowHeight() + 4;
+	int iX = this->View.Left() + pPopup->iX;
+	int iY = this->View.Top() + pPopup->iY + pPopup->iHeight;
+	//Above the control if there is no room below it.
+	if(iY + iHeight > this->View.Top() + this->View.Height() && pPopup->iY > iHeight)
+	{
+		iY = this->View.Top() + pPopup->iY - iHeight;
+	}
+	iWidth = (iWidth > this->View.Width()) ? this->View.Width() : iWidth;
+	iX = (iX + iWidth > this->View.Width()) ? this->View.Width() - iWidth : iX;
+	this->Popup.SetBounds(iX, iY, iWidth, iHeight);
+	this->Popup.SetVisible(true);
+	this->Popup.SetSelectedIndex(pPopup->iSelected);
+	this->Popup.EnsureVisible(pPopup->iSelected);
+	this->Popup.Focus();
+}
+
+void BrowserForm::ClosePopup(int iChoice)
+{
+	if(!this->Popup.Visible())
+	{
+		return;
+	}
+	this->Popup.SetVisible(false);
+	this->View.Focus();
+	Engine::SelectPopupItem(iChoice);
+}
+
+void BrowserForm::OnPopupChosen(Component *pSender)
+{
+	this->ClosePopup(this->Popup.SelectedIndex());
+}
+
+void BrowserForm::OnPopupDismissed(Component *pSender)
+{
+	this->ClosePopup(-1);
 }
 
 //The address and the title of the form, when the page changes them. Not while the address is being typed.
@@ -200,37 +577,50 @@ void BrowserForm::UpdateStatus(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void BrowserForm::ListPage(const PageList *pList, bool bHistory, TextBuffer *pOut)
+//The table of the bookmarks or of the history.
+void BrowserForm::ListPage(bool bHistory, TextBuffer *pOut)
 {
-	if(!pList->Count())
+	uint uRows = 0;
+	auto Add = [pOut, bHistory, &uRows](const PAGEROW &Page)
 	{
-		pOut->Add(bHistory ? "<p>No pages were visited." : "<p>There are no bookmarks. The star next to the address adds one.");
-		return;
-	}
-	pOut->Add("<table cellspacing=0>");
-	for(uint uPage = 0; uPage < pList->Count(); uPage++)
-	{
-		const uint uIndex = bHistory ? pList->Count() - 1 - uPage : uPage;
-		const PageList::PAGE *pPage = pList->Page(uIndex);
-		pOut->Add("<tr>");
+		pOut->Add(uRows++ ? "<tr>" : "<table cellspacing=0><tr>");
 		if(bHistory)
 		{
+			//Without the seconds.
+			char sTime[17];
+			CopyText(sTime, sizeof(sTime), Page.sTime);
 			pOut->Add("<td class=g nowrap>");
-			pOut->AddHtml(pPage->sTime);
+			pOut->AddHtml(sTime);
 		}
 		pOut->Add("<td><a href=\"");
-		pOut->AddHtml(pPage->sUrl);
+		pOut->AddHtml(Page.sUrl);
 		pOut->Add("\">");
-		pOut->AddHtml(pPage->sTitle);
+		pOut->AddHtml(Page.sTitle);
 		pOut->Add("</a>");
 		if(!bHistory)
 		{
 			pOut->Add("<td><a href=\"about:remove?");
-			pOut->AddNumber(uIndex);
+			pOut->AddNumber((uint)Page.iId);
 			pOut->Add("\">Remove</a>");
 		}
+	};
+	if(bHistory)
+	{
+		this->Store.ListHistory(1000, Add);
+	}
+	else{
+		this->Store.ListBookmarks(1000, Add);
+	}
+	if(!uRows)
+	{
+		pOut->Add(bHistory ? "<p>No pages were visited." : "<p>There are no bookmarks. The star next to the address adds one.");
+		return;
 	}
 	pOut->Add("</table>");
+	if(bHistory)
+	{
+		pOut->Add("<p><a href=\"about:clear-history\">Clear the history</a>");
+	}
 }
 
 //The pages that the browser makes: the bookmarks and the history.
@@ -240,39 +630,30 @@ void BrowserForm::ShowAbout(const char *sUrl)
 	TextBuffer Html;
 	if(strncmp(sPage, "remove?", 7) == 0)
 	{
-		this->Marks.Remove(atoi(sPage + 7));
-		this->Marks.Save();
+		this->Store.RemoveBookmark(atoi(sPage + 7));
 		sPage = "bookmarks";
 	}
 	else if(strcmp(sPage, "clear-history") == 0)
 	{
-		this->History.Clear();
-		this->History.Save();
+		this->Store.ClearHistory();
 		sPage = "history";
 	}
-	if(strcmp(sPage, "bookmarks") == 0)
+	const bool bHistory = strcmp(sPage, "history") == 0;
+	if(bHistory || strcmp(sPage, "bookmarks") == 0)
 	{
-		Html.Add("<title>Bookmarks</title>");
+		//The texts of the database are UTF-8, as the page says.
+		Html.Add(bHistory ? "<title>History</title>" : "<title>Bookmarks</title>");
 		Html.Add(gPageStyle);
-		Html.Add("<h1>Bookmarks</h1>");
-		this->ListPage(&this->Marks, false, &Html);
-		Engine::ShowHtml(Html.Text(), "about:bookmarks");
-	}
-	else if(strcmp(sPage, "history") == 0)
-	{
-		Html.Add("<title>History</title>");
-		Html.Add(gPageStyle);
-		Html.Add("<h1>History</h1>");
-		this->ListPage(&this->History, true, &Html);
-		Html.Add(this->History.Count() ? "<p><a href=\"about:clear-history\">Clear the history</a>" : "");
-		Engine::ShowHtml(Html.Text(), "about:history");
+		Html.Add(bHistory ? "<h1>History</h1>" : "<h1>Bookmarks</h1>");
+		this->ListPage(bHistory, &Html);
+		Engine::ShowHtml(Html.Text(), bHistory ? "about:history" : "about:bookmarks");
 	}
 	else{
 		Engine::Load("about:blank");
 	}
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////
 
 void BrowserForm::OnAddress(Component *pSender)
 {
@@ -370,7 +751,7 @@ void BrowserForm::OnMark(Component *pSender)
 	{
 		return;
 	}
-	if(this->Marks.Find(sUrl) >= 0)
+	if(this->Store.HasBookmark(sUrl))
 	{
 		MessageBox::Show(this, "This page is already one of the bookmarks.", "Bookmarks", MB_OK, ICON_INFORMATION);
 		return;
@@ -383,10 +764,11 @@ void BrowserForm::OnMark(Component *pSender)
 	CopyText(sTitle, sizeof(sTitle), Title.Length() ? Title.Text() : sUrl);
 	if(InputBox::Show(this, "Add a bookmark", "The name of the bookmark:", sTitle, sizeof(sTitle)))
 	{
-		this->Marks.Add(sTitle, sUrl);
-		if(!this->Marks.Save())
+		TextBuffer Name;
+		Charset::FontToUTF8(&Name, sTitle);
+		if(!this->Store.AddBookmark(Name.Text(), sUrl))
 		{
-			MessageBox::Show(this, "The bookmarks could not be saved.", "Bookmarks", MB_OK, ICON_ERROR);
+			MessageBox::Show(this, "The bookmark could not be saved.", "Bookmarks", MB_OK, ICON_ERROR);
 		}
 	}
 }
@@ -406,29 +788,43 @@ void BrowserForm::OnMarksOpening(Component *pSender)
 	this->MarksMenu->Clear();
 	this->MarksMenu->Add("&Add this page...", this, &BrowserForm::OnMark)->SetShortcut(KEY_D, KEYMOD_CTRL);
 	this->MarksMenu->Add("&Display all", this, &BrowserForm::OnMarks)->SetShortcut(KEY_B, KEYMOD_CTRL);
-	if(this->Marks.Count())
+	uint uMarks = 0;
+	this->Store.ListBookmarks(MAX_MENU_MARKS, [this, &uMarks](const PAGEROW &Page)
 	{
-		this->MarksMenu->AddSeparator();
-	}
-	for(uint uMark = 0; uMark < this->Marks.Count() && uMark < MAX_MENU_MARKS; uMark++)
-	{
+		if(!uMarks)
+		{
+			this->MarksMenu->AddSeparator();
+		}
 		//A "&" in a title is not a letter to choose it with.
+		TextBuffer Name;
+		Charset::UTF8ToFont(&Name, Page.sTitle);
 		TextBuffer Title;
-		for(const char *pChar = this->Marks.Page(uMark)->sTitle; *pChar && Title.Length() < 50; pChar++)
+		for(const char *pChar = Name.Text(); *pChar && Title.Length() < 50; pChar++)
 		{
 			Title.Add(*pChar == '&' ? "&" : "");
 			Title.Add(*pChar);
 		}
-		this->MarksMenu->Add(Title.Text(), this, &BrowserForm::OnMarkItem)->SetTag((void *)(uintptr_t)uMark);
-	}
+		this->iMarkIds[uMarks] = Page.iId;
+		this->MarksMenu->Add(Title.Text(), this, &BrowserForm::OnMarkItem)->SetTag((void *)(uintptr_t)uMarks);
+		uMarks++;
+	});
 }
 
 void BrowserForm::OnMarkItem(Component *pSender)
 {
 	const uint uMark = (uint)(uintptr_t)((MenuItem *)pSender)->Tag();
-	if(uMark < this->Marks.Count())
+	char sUrl[URL_MAX];
+	sUrl[0] = '\0';
+	this->Store.ListBookmarks(MAX_MENU_MARKS, [this, uMark, &sUrl](const PAGEROW &Page)
 	{
-		this->Open(this->Marks.Page(uMark)->sUrl);
+		if(Page.iId == this->iMarkIds[uMark])
+		{
+			CopyText(sUrl, sizeof(sUrl), Page.sUrl);
+		}
+	});
+	if(sUrl[0])
+	{
+		this->Open(sUrl);
 	}
 }
 
