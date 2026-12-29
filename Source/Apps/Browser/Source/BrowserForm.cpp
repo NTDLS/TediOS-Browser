@@ -160,11 +160,13 @@ void BrowserForm::UpdateAddress(void)
 	}
 	char sTitle[ENGINE_TITLE_MAX];
 	Engine::Title(sTitle, sizeof(sTitle));
-	if(strcmp(sTitle, this->sShownTitle) != 0)
+	//A page without a title is shown by its address.
+	const char *sName = *sTitle ? sTitle : sUrl;
+	if(strncmp(sName, this->sShownTitle, sizeof(this->sShownTitle) - 1) != 0)
 	{
-		CopyText(this->sShownTitle, sizeof(this->sShownTitle), sTitle);
+		CopyText(this->sShownTitle, sizeof(this->sShownTitle), sName);
 		TextBuffer Title;
-		Charset::UTF8ToFont(&Title, *sTitle ? sTitle : sUrl);
+		Charset::UTF8ToFont(&Title, sName);
 		Title.Add(TITLE_SUFFIX);
 		this->SetText(Title.Text());
 	}

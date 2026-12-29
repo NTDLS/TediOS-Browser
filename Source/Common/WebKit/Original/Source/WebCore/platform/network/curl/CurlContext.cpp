@@ -461,21 +461,15 @@ void CurlHandle::removeRequestHeader(const String& name)
 void CurlHandle::appendRequestHeader(const String& header)
 {
     if (startsWithLettersIgnoringASCIICase(header, "proxy-"_s)) {
-        bool needToEnable = m_proxyRequestHeaders.isEmpty();
-
         m_proxyRequestHeaders.append(header);
-
-        if (needToEnable)
-            enableProxyRequestHeaders();
+        // curl copies the list when it is set, so it is set again after each header.
+        enableProxyRequestHeaders();
         return;
     }
 
-    bool needToEnable = m_requestHeaders.isEmpty();
-
     m_requestHeaders.append(header);
-
-    if (needToEnable)
-        enableRequestHeaders();
+    // curl copies the list when it is set, so it is set again after each header.
+    enableRequestHeaders();
 }
 
 void CurlHandle::enableRequestHeaders()

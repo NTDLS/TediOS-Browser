@@ -26,5 +26,6 @@ cmake -G Ninja -S "%WEBKIT:\=/%" -B "%B%" -DCMAKE_TOOLCHAIN_FILE="%C:\=/%tedios.
 	-DPORT=TediOS -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON -DCMAKE_SH=CMAKE_SH-NOTFOUND -DCMAKE_PREFIX_PATH=%S% -DCMAKE_FIND_ROOT_PATH=%S% ^
 	-DICU_ROOT=%S% -DOPENSSL_ROOT_DIR=%S% -DUSE_SYSTEM_MALLOC=ON -DUSE_SYSTEM_UNIFDEF=ON -DUNIFDEF_EXECUTABLE="%B%/unifdef.exe" || EXIT /B 1
 IF /I "%~3"=="configure" EXIT /B 0
-cmake --build "%B%" --target WebKit || EXIT /B 1
+REM jsc too: import.py takes what it compiles, and some files are only its own. Its link needs a built TediOS-System.
+cmake --build "%B%" --target WebKit jsc || EXIT /B 1
 python -I "%~dp0import.py" "%WEBKIT%" "%BUILD%"
