@@ -365,6 +365,40 @@ bool BrowserForm::OpenLinkInTab(void)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+//What "accept" of a page names, like ".csv;image/*", as the extensions of a file dialog.
+static void AcceptedExtensions(const char *sKinds, char *sOut, uint uSize)
+{
+	static const struct { const char *sType; const char *sExtensions; } Types[] = {
+		{ "image/*", ".png;.jpg;.jpeg;.gif;.bmp;.webp" }, { "image/png", ".png" }, { "image/jpeg", ".jpg;.jpeg" }, { "image/gif", ".gif" },
+		{ "text/*", ".txt;.md;.csv;.html" }, { "text/plain", ".txt" }, { "text/csv", ".csv" }, { "text/html", ".html;.htm" },
+		{ "application/pdf", ".pdf" }, { "application/json", ".json" }, { "application/zip", ".zip" }, { "audio/*", ".wav;.mp3" },
+	};
+	while(*sKinds)
+	{
+		char sKind[64];
+		uint uLength = 0;
+		for(; *sKinds && *sKinds != ';'; sKinds++)
+		{
+			if(uLength + 1 < sizeof(sKind))
+			{
+				sKind[uLength++] = *sKinds;
+			}
+		}
+		sKinds += *sKinds ? 1 : 0;
+		sKind[uLength] = '\0';
+		const char *sAdd = (sKind[0] == '.') ? sKind : NULL;
+		for(uint u = 0; !sAdd && u < sizeof(Types) / sizeof(Types[0]); u++)
+		{
+			sAdd = (strcmpi(sKind, Types[u].sType) == 0) ? Types[u].sExtensions : NULL;
+		}
+		const uint uUsed = strlen(sOut);
+		if(sAdd && uUsed + strlen(sAdd) + 2 < uSize)
+		{
+			snprintf(sOut + uUsed, uSize - uUsed, uUsed ? ";%s" : "%s", sAdd);
+		}
+	}
+}
+
 void BrowserForm::HandleRequest(void)
 {
 	Engine::REQUEST *pRequest = this->bAsking ? NULL : (Engine::REQUEST *)malloc(sizeof(Engine::REQUEST));
@@ -414,9 +448,45 @@ void BrowserForm::HandleRequest(void)
 		case Engine::REQUEST_DOWNLOAD:
 			this->SaveDownload(pRequest);
 			break;
+		case Engine::REQUEST_FILES:
+			this->ChooseFiles(pRequest);
+			break;
 	}
 	free(pRequest);
 	this->bAsking = false;
+}
+
+//The files that a page asks for, to send them.
+void BrowserForm::ChooseFiles(const Engine::REQUEST *pRequest)
+{
+	OpenFileDialog Dialog;
+	Dialog.SetMultiSelect(pRequest->bMany);
+	//The kinds that the page names are displayed at first. All files can still be chosen.
+	char sExtensions[FILEDIALOG_TYPE_SIZE];
+	sExtensions[0] = '\0';
+	AcceptedExtensions(pRequest->sDefault, sExtensions, sizeof(sExtensions) - 2);
+	strcat(sExtensions, sExtensions[0] ? ";*" : "*");
+	Dialog.SetExtensions(sExtensions);
+	const int iCount = (Dialog.ShowDialog(this) == DIALOG_OK) ? Dialog.FileCount() : 0;
+	char **pUrls = (char **)calloc(iCount ? iCount : 1, sizeof(char *));
+	int iUrls = 0;
+	for(int iFile = 0; pUrls && iFile < iCount; iFile++)
+	{
+		//WebKit has its paths in UTF-8.
+		TextBuffer Path;
+		Charset::FontToUTF8(&Path, Dialog.FileName(iFile));
+		char sUrl[URL_MAX];
+		if(Url::FromPath(Path.Text(), sUrl) && (pUrls[iUrls] = strdup(sUrl)) != NULL)
+		{
+			iUrls++;
+		}
+	}
+	Engine::AnswerFiles(pRequest->uId, pUrls, (uint)iUrls);
+	for(int i = 0; i < iUrls; i++)
+	{
+		free(pUrls[i]);
+	}
+	free(pUrls);
 }
 
 //Asks where the file goes, and starts the download there.

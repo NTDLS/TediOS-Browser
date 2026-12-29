@@ -9,6 +9,7 @@
 
 #include <stdlib.h>
 
+#include <WebKit/WKArray.h>
 #include <WebKit/WKAuthenticationChallenge.h>
 #include <WebKit/WKAuthenticationDecisionListener.h>
 #include <WebKit/WKContext.h>
@@ -19,8 +20,11 @@
 #include <WebKit/WKErrorRef.h>
 #include <WebKit/WKFramePolicyListener.h>
 #include <WebKit/WKHitTestResult.h>
+#include <WebKit/WKMutableArray.h>
 #include <WebKit/WKNavigationActionRef.h>
 #include <WebKit/WKNavigationResponseRef.h>
+#include <WebKit/WKOpenPanelParametersRef.h>
+#include <WebKit/WKOpenPanelResultListener.h>
 #include <WebKit/WKPage.h>
 #include <WebKit/WKPageConfigurationRef.h>
 #include <WebKit/WKPageNavigationClient.h>
@@ -178,11 +182,26 @@ namespace {
 		return nullptr;
 	}
 
+	//The files that AnswerFiles() gives to WebKit, NULL to cancel.
+	WKArrayRef gChosen = nullptr;
+
 	//Gives the answer to WebKit.
 	void Reply(Engine::REQUESTTYPE Type, WKTypeRef listener, bool bOk, const char *sText, const char *sPassword)
 	{
 		switch(Type)
 		{
+			case Engine::REQUEST_FILES:
+				if(bOk && gChosen)
+				{
+					//Any MIME type: the dialog has already shown what the page asks for.
+					WKMutableArrayRef types = WKMutableArrayCreate();
+					WKOpenPanelResultListenerChooseFiles((WKOpenPanelResultListenerRef)listener, gChosen, types);
+					WKRelease(types);
+				}
+				else{
+					WKOpenPanelResultListenerCancel((WKOpenPanelResultListenerRef)listener);
+				}
+				break;
 			case Engine::REQUEST_ALERT:
 				WKPageRunJavaScriptAlertResultListenerCall((WKPageRunJavaScriptAlertResultListenerRef)listener);
 				break;
@@ -580,6 +599,37 @@ namespace {
 		WKViewSetFocus(pTab->View, bActive && gFocus);
 	}
 
+	//Appends the texts of an array to a list with ";" between them.
+	void AddKinds(WKArrayRef array, char *sOut, size_t uSize)
+	{
+		for(size_t i = 0; array && i < WKArrayGetSize(array); i++)
+		{
+			char sKind[64];
+			Copy((WKStringRef)WKArrayGetItemAtIndex(array, i), sKind, sizeof(sKind));
+			const size_t uLength = strlen(sOut);
+			snprintf(sOut + uLength, uSize - uLength, uLength ? ";%s" : "%s", sKind);
+		}
+		if(array)
+		{
+			WKRelease(array);
+		}
+	}
+
+	//<input type=file> was clicked.
+	void RunOpenPanel(WKPageRef, WKFrameRef, WKOpenPanelParametersRef parameters, WKOpenPanelResultListenerRef listener, const void *pInfo)
+	{
+		PENDING *pPending = AddPending(Engine::REQUEST_FILES, (TAB *)pInfo, listener);
+		if(!pPending)
+		{
+			WKOpenPanelResultListenerCancel(listener);
+			return;
+		}
+		pPending->Request.bMany = WKOpenPanelParametersGetAllowsMultipleFiles(parameters);
+		//The extensions and the MIME types of "accept".
+		AddKinds(WKOpenPanelParametersCopyAcceptedFileExtensions(parameters), pPending->Request.sDefault, sizeof(pPending->Request.sDefault));
+		AddKinds(WKOpenPanelParametersCopyAcceptedMIMETypes(parameters), pPending->Request.sDefault, sizeof(pPending->Request.sDefault));
+	}
+
 	WKPageRef CreateNewPage(WKPageRef, WKPageConfigurationRef, WKNavigationActionRef, WKWindowFeaturesRef, const void *);
 
 	//A tab with a page of this configuration, selected. NULL if it can not be made.
@@ -633,6 +683,7 @@ namespace {
 		uiClient.runJavaScriptAlert = RunAlert;
 		uiClient.runJavaScriptConfirm = RunConfirm;
 		uiClient.runJavaScriptPrompt = RunPrompt;
+		uiClient.runOpenPanel = RunOpenPanel;
 		WKPageSetPageUIClient(pTab->Page, &uiClient.base);
 
 		if(Current())
@@ -1015,6 +1066,29 @@ void Engine::Answer(unsigned uId, bool bOk, const char *sText, const char *sPass
 	if(i >= 0)
 	{
 		RemovePending(i, bOk, sText, sPassword);
+	}
+}
+
+void Engine::AnswerFiles(unsigned uId, const char *const *pUrls, unsigned uCount)
+{
+	const int i = FindPending(uId);
+	if(i < 0)
+	{
+		return;
+	}
+	WKMutableArrayRef files = uCount ? WKMutableArrayCreate() : nullptr;
+	for(unsigned u = 0; files && u < uCount; u++)
+	{
+		WKURLRef url = WKURLCreateWithUTF8CString(pUrls[u]);
+		WKArrayAppendItem(files, url);
+		WKRelease(url);
+	}
+	gChosen = files;
+	RemovePending(i, files != nullptr, nullptr, nullptr);
+	gChosen = nullptr;
+	if(files)
+	{
+		WKRelease(files);
 	}
 }
 

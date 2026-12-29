@@ -37,6 +37,7 @@ private:
 	bool OpenLinkInTab(void);						//The link under the mouse. False if there is none.
 	void SyncTabs(void);							//The tab strip shows what the engine has.
 	void HandleRequest(void);						//A dialog that a page asks for.
+	void ChooseFiles(const Engine::REQUEST *pRequest);	//For <input type=file>.
 	void SaveDownload(const Engine::REQUEST *pRequest);
 	void ShowPopup(const Engine::POPUP *pPopup);
 	void ClosePopup(int iChoice);					//-1 for none.

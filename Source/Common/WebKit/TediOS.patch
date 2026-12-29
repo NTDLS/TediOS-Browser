@@ -177,6 +177,22 @@ index 7dea132dd..2134be246 100644
  #elif HAVE(RESOURCE_H)
      struct rusage resourceUsage;
      getrusage(RUSAGE_SELF, &resourceUsage);
+diff --git a/Source/WTF/wtf/FileSystem.cpp b/Source/WTF/wtf/FileSystem.cpp
+index 7771695d6..858225f4a 100644
+--- a/Source/WTF/wtf/FileSystem.cpp
++++ b/Source/WTF/wtf/FileSystem.cpp
+@@ -145,6 +145,11 @@ template<typename ClockType> inline constexpr bool HasToTimeT<ClockType, std::vo
+ template <typename FileTimeType>
+ typename std::time_t toTimeT(FileTimeType fileTime)
+ {
++#if OS(TEDIOS)
++    // Exact: with the difference of the two clocks below, a time of whole seconds can come out a second early, and a
++    // file that a page has chosen then counts as changed.
++    return std::chrono::system_clock::to_time_t(std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::file_clock::to_sys(fileTime)));
++#endif
+     if constexpr (HasToTimeT<typename FileTimeType::clock>)
+         return decltype(fileTime)::clock::to_time_t(fileTime);
+     else
 diff --git a/Source/WTF/wtf/NumberOfCores.cpp b/Source/WTF/wtf/NumberOfCores.cpp
 index 74e17da4d..b4f4f04c8 100644
 --- a/Source/WTF/wtf/NumberOfCores.cpp
@@ -966,6 +982,25 @@ index 00eb128cd..ab7ac74b1 100644
      if (settings().hardwareAccelerationEnabled())
          modes.add(FilterRenderingMode::Accelerated);
  #endif
+diff --git a/Source/WebCore/platform/LocalizedStrings.cpp b/Source/WebCore/platform/LocalizedStrings.cpp
+index a46b5878e..8fb4defbc 100644
+--- a/Source/WebCore/platform/LocalizedStrings.cpp
++++ b/Source/WebCore/platform/LocalizedStrings.cpp
+@@ -82,6 +82,14 @@ String formatLocalizedString(const char* format, ...)
+     GUniquePtr<gchar> result(g_strdup_vprintf(format, arguments));
+     va_end(arguments);
+     return String::fromUTF8(result.get());
++#elif OS(TEDIOS)
++    //The strings are the English ones themselves, so only what they stand for is filled in.
++    char result[256];
++    va_list arguments;
++    va_start(arguments, format);
++    vsnprintf(result, sizeof(result), format, arguments);
++    va_end(arguments);
++    return String::fromUTF8(result);
+ #else
+     notImplemented();
+     return String::fromUTF8(format);
 diff --git a/Source/WebCore/platform/SharedMemory.h b/Source/WebCore/platform/SharedMemory.h
 index 68f798ab3..88e0f32ed 100644
 --- a/Source/WebCore/platform/SharedMemory.h

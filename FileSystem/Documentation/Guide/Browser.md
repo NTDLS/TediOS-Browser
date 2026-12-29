@@ -24,7 +24,10 @@ clearing the list, keeps the files.
 Drop-down lists, checkboxes, radio buttons, sliders and progress bars, the dialogs of a script (`alert`, `confirm`, `prompt`), and a name and
 password for a site that asks for them. The Browser does not keep the password.
 
-It does not yet do these: playing video and audio, WebGL, AVIF and JPEG XL pictures, sending files to a page, printing, the shape of the mouse
+A page that asks for a file to send opens the *Open* dialog. It displays the kinds of files that the page names at first, and several can be
+chosen where the page allows it.
+
+It does not yet do these: playing video and audio, WebGL, AVIF and JPEG XL pictures, printing, the shape of the mouse
 pointer, and tool tips.
 
 | Keys | |

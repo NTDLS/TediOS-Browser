@@ -28,7 +28,7 @@ namespace Engine {
 	enum MOUSEACTION { MOUSE_DOWN, MOUSE_UP, MOUSE_MOVE };
 	enum { BUTTON_NONE = -1, BUTTON_LEFT = 0, BUTTON_MIDDLE = 1, BUTTON_RIGHT = 2 };
 
-	enum REQUESTTYPE { REQUEST_ALERT, REQUEST_CONFIRM, REQUEST_PROMPT, REQUEST_SIGNIN, REQUEST_DOWNLOAD };
+	enum REQUESTTYPE { REQUEST_ALERT, REQUEST_CONFIRM, REQUEST_PROMPT, REQUEST_SIGNIN, REQUEST_DOWNLOAD, REQUEST_FILES };
 
 	struct REQUEST {
 		REQUESTTYPE Type;
@@ -37,6 +37,7 @@ namespace Engine {
 		char sDefault[ENGINE_TEXT_MAX];	//The text of a prompt, the realm of a sign-in, or the address of the file.
 		long long iSize;				//Of a file, 0 if the server did not say.
 		bool bAgain;					//The name or the password of a sign-in was wrong.
+		bool bMany;						//More than one file can be chosen. sDefault has the kinds, like ".png;.jpg".
 	};
 
 	//The state of a download, the same numbers as DOWNLOADSTATE.
@@ -100,6 +101,9 @@ namespace Engine {
 	void Answer(unsigned uId, bool bOk, const char *sText, const char *sPassword);
 	//The answer for REQUEST_DOWNLOAD. iRecord is the number that TakeTransfer() gives back.
 	void AnswerDownload(unsigned uId, const char *sPath, long long iRecord);
+
+	//The answer for REQUEST_FILES, with the file: addresses of the files, UTF-8. None cancels.
+	void AnswerFiles(unsigned uId, const char *const *pUrls, unsigned uCount);
 
 	//A download that has gone on or ended.
 	bool TakeTransfer(long long *piRecord, TRANSFER *pState, long long *piReceived, long long *piSize);
