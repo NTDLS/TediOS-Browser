@@ -218,7 +218,7 @@ void BrowserForm::OnTick(Component *pSender)
 	if(Engine::TakeMessage(sMessage, sizeof(sMessage)))
 	{
 		TextBuffer Message;
-		Charset::UTF8ToFont(&Message, sMessage);
+		Charset::ToText(&Message, sMessage);
 		MessageBox::Show(this, Message.Text(), "Browser", MB_OK, ICON_INFORMATION);
 	}
 	this->HandleRequest();
@@ -250,7 +250,7 @@ void BrowserForm::SyncTabs(void)
 		char sTitle[ENGINE_TITLE_MAX];
 		Engine::TabTitle(i, sTitle, sizeof(sTitle));
 		TextBuffer Title;
-		Charset::UTF8ToFont(&Title, *sTitle ? sTitle : "New tab");
+		Charset::ToText(&Title, *sTitle ? sTitle : "New tab");
 		//A tab has room for a part of a long title.
 		char sShort[28];
 		CopyText(sShort, sizeof(sShort), Title.Text());
@@ -410,8 +410,8 @@ void BrowserForm::HandleRequest(void)
 	this->bAsking = true;
 	TextBuffer Text;
 	TextBuffer Default;
-	Charset::UTF8ToFont(&Text, pRequest->sText);
-	Charset::UTF8ToFont(&Default, pRequest->sDefault);
+	Charset::ToText(&Text, pRequest->sText);
+	Charset::ToText(&Default, pRequest->sDefault);
 	switch(pRequest->Type)
 	{
 		case Engine::REQUEST_ALERT:
@@ -427,7 +427,7 @@ void BrowserForm::HandleRequest(void)
 			CopyText(sValue, sizeof(sValue), Default.Text());
 			const bool bOk = InputBox::Show(this, "The page asks", Text.Text(), sValue, sizeof(sValue));
 			TextBuffer Value;
-			Charset::FontToUTF8(&Value, sValue);
+			Value.Add(sValue);
 			Engine::Answer(pRequest->uId, bOk, Value.Text(), NULL);
 			break;
 		}
@@ -440,8 +440,8 @@ void BrowserForm::HandleRequest(void)
 			const bool bOk = Signin.ShowDialog(this) == DIALOG_OK;
 			TextBuffer Name;
 			TextBuffer Password;
-			Charset::FontToUTF8(&Name, Signin.UserName());
-			Charset::FontToUTF8(&Password, Signin.UserPassword());
+			Name.Add(Signin.UserName());
+			Password.Add(Signin.UserPassword());
 			Engine::Answer(pRequest->uId, bOk, Name.Text(), Password.Text());
 			break;
 		}
@@ -474,7 +474,7 @@ void BrowserForm::ChooseFiles(const Engine::REQUEST *pRequest)
 	{
 		//WebKit has its paths in UTF-8.
 		TextBuffer Path;
-		Charset::FontToUTF8(&Path, Dialog.FileName(iFile));
+		Path.Add(Dialog.FileName(iFile));
 		char sUrl[URL_MAX];
 		if(Url::FromPath(Path.Text(), sUrl) && (pUrls[iUrls] = strdup(sUrl)) != NULL)
 		{
@@ -499,7 +499,7 @@ void BrowserForm::SaveDownload(const Engine::REQUEST *pRequest)
 
 	//A name from a server must not name a directory.
 	TextBuffer Name;
-	Charset::UTF8ToFont(&Name, pRequest->sText);
+	Charset::ToText(&Name, pRequest->sText);
 	char sName[FILE_MAX_NAME];
 	CopyText(sName, sizeof(sName), Name.Length() ? Name.Text() : "download");
 	for(char *pChar = sName; *pChar; pChar++)
@@ -522,7 +522,7 @@ void BrowserForm::SaveDownload(const Engine::REQUEST *pRequest)
 		return;
 	}
 	TextBuffer Path;
-	Charset::FontToUTF8(&Path, Dialog.FileName());
+	Path.Add(Dialog.FileName());
 	const long long iRecord = this->Store.AddDownload(pRequest->sDefault, Path.Text(), pRequest->iSize);
 	if(!iRecord)
 	{
@@ -548,7 +548,7 @@ void BrowserForm::ShowPopup(const Engine::POPUP *pPopup)
 	for(unsigned u = 0; u < pPopup->uCount; u++)
 	{
 		TextBuffer Item;
-		Charset::UTF8ToFont(&Item, pPopup->pItems[u]);
+		Charset::ToText(&Item, pPopup->pItems[u]);
 		this->Popup.Add((pPopup->pFlags[u] & 4) ? "----------" : Item.Text());
 		const int iItem = this->Popup.ItemWidth((int)u) + 30;
 		iWidth = (iItem > iWidth) ? iItem : iWidth;
@@ -613,7 +613,7 @@ void BrowserForm::UpdateAddress(void)
 	{
 		CopyText(this->sShownTitle, sizeof(this->sShownTitle), sName);
 		TextBuffer Title;
-		Charset::UTF8ToFont(&Title, sName);
+		Charset::ToText(&Title, sName);
 		Title.Add(TITLE_SUFFIX);
 		this->SetText(Title.Text());
 	}
@@ -829,13 +829,13 @@ void BrowserForm::OnMark(Component *pSender)
 	char sPageTitle[ENGINE_TITLE_MAX];
 	TextBuffer Title;
 	Engine::Title(sPageTitle, sizeof(sPageTitle));
-	Charset::UTF8ToFont(&Title, sPageTitle);
+	Charset::ToText(&Title, sPageTitle);
 	char sTitle[MAX_TITLE];
 	CopyText(sTitle, sizeof(sTitle), Title.Length() ? Title.Text() : sUrl);
 	if(InputBox::Show(this, "Add a bookmark", "The name of the bookmark:", sTitle, sizeof(sTitle)))
 	{
 		TextBuffer Name;
-		Charset::FontToUTF8(&Name, sTitle);
+		Name.Add(sTitle);
 		if(!this->Store.AddBookmark(Name.Text(), sUrl))
 		{
 			MessageBox::Show(this, "The bookmark could not be saved.", "Bookmarks", MB_OK, ICON_ERROR);
@@ -867,7 +867,7 @@ void BrowserForm::OnMarksOpening(Component *pSender)
 		}
 		//A "&" in a title is not a letter to choose it with.
 		TextBuffer Name;
-		Charset::UTF8ToFont(&Name, Page.sTitle);
+		Charset::ToText(&Name, Page.sTitle);
 		TextBuffer Title;
 		for(const char *pChar = Name.Text(); *pChar && Title.Length() < 50; pChar++)
 		{
