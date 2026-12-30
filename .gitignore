@@ -40,7 +40,7 @@ Emulators/VirtualBox/*
 /Source/**/Bin/
 *.vduser
 
-/FileSystem/Development/
+/Development/
 
 # Copied there by the build, from Source/Common/ICU/Original.
 /FileSystem/System/Icu/
