@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 
+#include "Common/Utf8.H"
 #include "Common/STDLib.H"
 #include "Common/Text/TextBuffer.h"
 
@@ -215,10 +216,10 @@ bool WebView::OnKeyDown(const KEYPRESS *pKey)
 			continue;
 		}
 		TextBuffer Text;
-		if(pKey->cCharacter >= ' ')
+		if(pKey->uCharacter >= ' ')
 		{
-			const char sCharacter[2] = { (char)pKey->cCharacter, '\0' };
-			Charset::FontToUTF8(&Text, sCharacter);
+			char sCharacter[UTF8_MAX_BYTES];
+			Text.Add(sCharacter, Utf8Encode(pKey->uCharacter, sCharacter));
 		}
 		const char *sText = Text.Length() ? Text.Text() : "";
 		Engine::Key(gKeys[uName].iVirtualKey, sText, gKeys[uName].sKey ? gKeys[uName].sKey : sText, gKeys[uName].sCode, Modifiers(pKey->uModifiers));

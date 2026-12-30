@@ -21,7 +21,7 @@
 static void SystemPath(const char *sUtf8, char *sOut, uint uSize)
 {
 	TextBuffer Path;
-	Charset::UTF8ToFont(&Path, sUtf8);
+	Charset::ToText(&Path, sUtf8);
 	CopyText(sOut, uSize, Path.Text());
 }
 

@@ -37,7 +37,7 @@ bool BrowserStore::Open(char *sError, uint uSize)
 	char sPath[APPLICATION_MAX_PATH];
 	AppSettings::GetPath(BROWSER_NAME, "Browser.db", sPath);
 	TextBuffer Path;
-	Charset::FontToUTF8(&Path, sPath);
+	Path.Add(sPath);
 	const bool bOpened = this->Db.Open(Path.Text()) && this->Db.ExecuteScript(
 		"CREATE TABLE IF NOT EXISTS Bookmarks (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL, Url TEXT NOT NULL UNIQUE, Time TEXT NOT NULL);"
 		"CREATE TABLE IF NOT EXISTS History (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL, Url TEXT NOT NULL UNIQUE, Time TEXT NOT NULL, Visits INTEGER NOT NULL);"
