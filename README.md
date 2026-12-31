@@ -1,6 +1,8 @@
 # TediOS: Browser
 
-The web browser of TediOS, and the parts of WebKit that its next one is made of: ICU, JavaScriptCore and its shell `jsc`.
+The web browser for the [TediOS](https://github.com/NTDLS/TediOS-System), operating system which is a port of WebKit, ICU, JavaScriptCore, and its shell `jsc`.
+
+## Building
 
 This needs the repository `TediOS-System` next to it, or wherever the environment variable `TEDIOS_SYSTEM` says.
 
