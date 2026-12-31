@@ -51,7 +51,7 @@ WK_EXPORT void WKWebsiteDataStoreConfigurationSetWebSQLDatabaseDirectory(WKWebsi
 WK_EXPORT WKStringRef WKWebsiteDataStoreConfigurationCopyCacheStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration);
 WK_EXPORT void WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory);
 
-#if defined(__TediOS__)
+#if defined(__TightOS__)
 //Every directory that is not set is in the one of the port for all of them.
 WK_EXPORT void WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory);
 #endif

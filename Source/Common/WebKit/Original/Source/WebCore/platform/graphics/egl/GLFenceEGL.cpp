@@ -50,7 +50,7 @@ static std::unique_ptr<GLFence> createEGLFence(const GLDisplay& display, EGLenum
 
     glFlush();
 
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     bool isExportable = type == EGL_SYNC_NATIVE_FENCE_ANDROID;
 #else
     bool isExportable = false;
@@ -63,7 +63,7 @@ std::unique_ptr<GLFence> GLFenceEGL::create(const GLDisplay& display)
     return createEGLFence(display, EGL_SYNC_FENCE_KHR, { });
 }
 
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
 std::unique_ptr<GLFence> GLFenceEGL::createExportable(const GLDisplay& display)
 {
     return createEGLFence(display, EGL_SYNC_NATIVE_FENCE_ANDROID, { });
@@ -82,7 +82,7 @@ std::unique_ptr<GLFence> GLFenceEGL::importFD(const GLDisplay& display, UnixFile
 GLFenceEGL::GLFenceEGL(const GLDisplay& display, EGLSyncKHR sync, [[maybe_unused]] bool isExportable)
     : m_display(display)
     , m_sync(sync)
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     , m_isExportable(isExportable)
 #endif
 {
@@ -140,7 +140,7 @@ void GLFenceEGL::serverWait()
     }
 }
 
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
 UnixFileDescriptor GLFenceEGL::exportFD()
 {
     if (!m_isExportable)

@@ -609,7 +609,7 @@ void WebProcessProxy::getLaunchOptions(ProcessLauncher::LaunchOptions& launchOpt
     if (isPrewarmed())
         launchOptions.extraInitializationData.add<HashTranslatorASCIILiteral>("is-prewarmed"_s, "1"_s);
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     launchOptions.processPath = m_processPool->webProcessPath();
     launchOptions.userId = m_processPool->userId();
 #endif

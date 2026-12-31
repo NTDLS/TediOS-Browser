@@ -36,8 +36,8 @@
 #include <wtf/MachSendRight.h>
 #elif OS(WINDOWS)
 #include <wtf/win/Win32Handle.h>
-#elif OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#elif OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #elif USE(UNIX_DOMAIN_SOCKETS)
 #include <wtf/unix/UnixFileDescriptor.h>
 #endif
@@ -78,10 +78,10 @@ public:
     explicit Semaphore(Win32Handle&&);
     Win32Handle win32Handle() const { return Win32Handle { m_semaphoreHandle }; }
 
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     // Of the end that signals: the one who has it can not wait.
-    explicit Semaphore(TediOSHandle&&);
-    TediOSHandle takeSendEnd() const { return WTF::move(m_send); }
+    explicit Semaphore(TightOSHandle&&);
+    TightOSHandle takeSendEnd() const { return WTF::move(m_send); }
     explicit operator bool() const { return m_send || m_receive; }
 #elif USE(UNIX_DOMAIN_SOCKETS)
     explicit Semaphore(UnixFileDescriptor&&);
@@ -99,9 +99,9 @@ private:
     semaphore_t m_semaphore { SEMAPHORE_NULL };
 #elif OS(WINDOWS)
     Win32Handle m_semaphoreHandle;
-#elif OS(TEDIOS)
-    mutable TediOSHandle m_send;
-    TediOSHandle m_receive;
+#elif OS(TIGHTOS)
+    mutable TightOSHandle m_send;
+    TightOSHandle m_receive;
 #elif USE(UNIX_DOMAIN_SOCKETS)
     UnixFileDescriptor m_fd;
 #endif

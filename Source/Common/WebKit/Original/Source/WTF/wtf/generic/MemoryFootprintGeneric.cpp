@@ -33,7 +33,7 @@ namespace WTF {
 
 size_t memoryFootprint()
 {
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     return 0; // Not known: nothing is done under memory pressure.
 #else
     auto memoryUse = memoryStatus();

@@ -39,8 +39,8 @@
 #include <wtf/unix/UnixFileDescriptor.h>
 #endif
 
-#if OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#if OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #endif
 
 namespace IPC {
@@ -55,8 +55,8 @@ struct Attachment { }; // Windows does not need attachments at the moment.
 using Attachment = Variant<UnixFileDescriptor, RefPtr<AHardwareBuffer>>;
 #elif USE(UNIX_DOMAIN_SOCKETS)
 using Attachment = UnixFileDescriptor;
-#elif OS(TEDIOS)
-using Attachment = TediOSHandle;
+#elif OS(TIGHTOS)
+using Attachment = TightOSHandle;
 #else
 #error Unsupported platform
 #endif

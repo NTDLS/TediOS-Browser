@@ -22,7 +22,7 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/TZoneMalloc.h>
 
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
 #include <wtf/unix/UnixFileDescriptor.h>
 #endif
 
@@ -35,7 +35,7 @@ class GLFence {
 public:
     static bool isSupported(const GLDisplay&);
     WEBCORE_EXPORT static std::unique_ptr<GLFence> create(const GLDisplay&);
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     WEBCORE_EXPORT static std::unique_ptr<GLFence> createExportable(const GLDisplay&);
     WEBCORE_EXPORT static std::unique_ptr<GLFence> importFD(const GLDisplay&, WTF::UnixFileDescriptor&&);
 #endif
@@ -43,7 +43,7 @@ public:
 
     virtual void clientWait() = 0;
     virtual void serverWait() = 0;
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     virtual WTF::UnixFileDescriptor exportFD() { return { }; }
 #endif
 

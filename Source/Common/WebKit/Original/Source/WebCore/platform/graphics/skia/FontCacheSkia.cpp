@@ -47,11 +47,11 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #elif PLATFORM(WIN)
 #include <dwrite.h>
 #include <skia/ports/SkTypeface_win.h>
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
 #include <skia/ports/SkFontMgr_directory.h>
 #include <unistd.h>
 #include <unistd_np.h>
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
 #include <skia/ports/SkFontMgr_directory.h>
 #include <unistd.h>
 #else
@@ -73,7 +73,7 @@ SkFontMgr& FontCache::fontManager() const
 #elif OS(WINDOWS)
         auto result = createDWriteFactory();
         m_fontManager = SkFontMgr_New_DirectWrite(result.factory.get(), result.fontCollection.get());
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
         char directory[32];
         snprintf(directory, sizeof(directory), "%c:\\System\\Fonts", getbootdisk_np());
         m_fontManager = SkFontMgr_New_Custom_Directory(directory);
@@ -145,7 +145,7 @@ RefPtr<Font> FontCache::systemFallbackForCharacterCluster(const FontDescription&
 
     bool isEmoji = (codePointsIterator != codePoints.end() && *codePointsIterator == emojiVariationSelector) || preferColoredFont == PreferColoredFont::Yes;
 
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     sk_sp<SkTypeface> typeface;
     auto& manager = fontManager();
     for (int i = 0, count = manager.countFamilies(); i < count && !typeface; ++i) {
@@ -433,8 +433,8 @@ std::unique_ptr<FontPlatformData> FontCache::createFontPlatformData(const FontDe
         return nullptr;
     auto familyName = getFamilyNameStringFromFamily(family);
     auto skFontStyle = skiaFontStyle(fontDescription);
-#if OS(TEDIOS)
-    // The names that CSS has for a kind of font, as the fonts that TediOS brings.
+#if OS(TIGHTOS)
+    // The names that CSS has for a kind of font, as the fonts that TightOS brings.
     if (familyName == "monospace"_s || familyName == "Courier"_s || familyName == "Courier New"_s)
         familyName = "DejaVu Sans Mono"_s;
     else if (familyName == "serif"_s || familyName == "sans-serif"_s || familyName == "cursive"_s || familyName == "fantasy"_s || familyName == "math"_s)
@@ -477,7 +477,7 @@ void FontCache::platformInvalidate()
 void FontCache::platformPurgeInactiveFontData()
 {
     m_harfBuzzFontCache.clear();
-#if !OS(ANDROID) && !PLATFORM(WIN) && !OS(TEDIOS)
+#if !OS(ANDROID) && !PLATFORM(WIN) && !OS(TIGHTOS)
     m_skiaSystemFallbackFontCache.clear();
 #endif
 }

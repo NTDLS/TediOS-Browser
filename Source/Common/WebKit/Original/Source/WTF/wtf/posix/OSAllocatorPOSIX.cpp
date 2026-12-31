@@ -139,7 +139,7 @@ void* OSAllocator::tryReserveUncommitted(size_t bytes, Usage usage, void* addres
     void* result = tryReserveAndCommitImpl(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd, /* uncommitted */ true);
     if (result)
         while (madvise(result, bytes, MADV_DONTNEED) == -1 && errno == EAGAIN) { }
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     // Only reserved: commit() makes the memory usable.
     void* result = tryReserveAndCommit(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd);
     if (result)
@@ -246,7 +246,7 @@ void* OSAllocator::reserveAndCommit(size_t bytes, Usage usage, void* address, bo
 
 void OSAllocator::commit(void* address, size_t bytes, bool writable, bool executable)
 {
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     UNUSED_PARAM(executable);
     protect(address, bytes, true, writable);
 #elif OS(LINUX) || OS(HAIKU) || OS(QNX)
@@ -268,7 +268,7 @@ void OSAllocator::commit(void* address, size_t bytes, bool writable, bool execut
 
 void OSAllocator::decommit(void* address, size_t bytes)
 {
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     // Mapping over it gives the pages back. What is at these addresses can not be used until commit().
     void* result = mmap(address, bytes, PROT_NONE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0);
     RELEASE_ASSERT(result == address);

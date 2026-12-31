@@ -1439,8 +1439,8 @@ static BOOL U_CALLCONV getIcuDataDirectoryUnderWindowsDirectory(char* directoryB
 }
 #endif
 
-#if defined(__TediOS__)
-//Of TEDIOS.BXL, API/FileSystem.h would bring headers that hide those of the C library.
+#if defined(__TightOS__)
+//Of TIGHTOS.BXL, API/FileSystem.h would bring headers that hide those of the C library.
 namespace FileSystem { char GetBootDisk(void); }
 #endif
 
@@ -1474,12 +1474,12 @@ static void U_CALLCONV dataDirectoryInitFn() {
 #     endif
 #   endif
 
-#if defined(__TediOS__)
-    // The data is on the disk that TediOS started from.
-    char tediosPath[] = "?:\\System\\Icu";
+#if defined(__TightOS__)
+    // The data is on the disk that TightOS started from.
+    char tightosPath[] = "?:\\System\\Icu";
     if(path==nullptr || *path==0) {
-        tediosPath[0] = FileSystem::GetBootDisk();
-        path = tediosPath[0] ? tediosPath : tediosPath + 2;
+        tightosPath[0] = FileSystem::GetBootDisk();
+        path = tightosPath[0] ? tightosPath : tightosPath + 2;
     }
 #endif
 

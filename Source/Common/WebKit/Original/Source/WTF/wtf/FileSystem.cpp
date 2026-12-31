@@ -145,7 +145,7 @@ template<typename ClockType> inline constexpr bool HasToTimeT<ClockType, std::vo
 template <typename FileTimeType>
 typename std::time_t toTimeT(FileTimeType fileTime)
 {
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     // Exact: with the difference of the two clocks below, a time of whole seconds can come out a second early, and a
     // file that a page has chosen then counts as changed.
     return std::chrono::system_clock::to_time_t(std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::file_clock::to_sys(fileTime)));

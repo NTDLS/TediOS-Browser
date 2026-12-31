@@ -40,8 +40,8 @@
 #include <wtf/win/Win32Handle.h>
 #endif
 
-#if OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#if OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #endif
 
 #if OS(DARWIN)
@@ -72,8 +72,8 @@ public:
         MachSendRight;
 #elif OS(WINDOWS)
         Win32Handle;
-#elif OS(TEDIOS)
-        TediOSHandle;
+#elif OS(TIGHTOS)
+        TightOSHandle;
 #endif
 
     // Note: this function should not be used to share writable arbitrary malloc memory to
@@ -89,7 +89,7 @@ public:
     SharedMemoryHandle(SharedMemoryHandle&&) = default;
 #if USE(UNIX_DOMAIN_SOCKETS)
     explicit SharedMemoryHandle(const SharedMemoryHandle&);
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     explicit SharedMemoryHandle(const SharedMemoryHandle&);
 #else
     explicit SharedMemoryHandle(const SharedMemoryHandle&) = default;
@@ -173,8 +173,8 @@ private:
     MachSendRight m_sendRight;
 #elif OS(WINDOWS)
     Win32Handle m_handle;
-#elif OS(TEDIOS)
-    TediOSHandle m_handle;
+#elif OS(TIGHTOS)
+    TightOSHandle m_handle;
 #endif
 };
 

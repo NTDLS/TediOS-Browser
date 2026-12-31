@@ -132,7 +132,7 @@ public:
     bool processSwapsOnNavigationWithinSameNonHTTPFamilyProtocol() const { return m_processSwapsOnNavigationWithinSameNonHTTPFamilyProtocol; }
     void setProcessSwapsOnNavigationWithinSameNonHTTPFamilyProtocol(bool swaps) { m_processSwapsOnNavigationWithinSameNonHTTPFamilyProtocol = swaps; }
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     const WTF::String& webProcessPath() const LIFETIME_BOUND { return m_webProcessPath; }
     void setWebProcessPath(const WTF::String& webProcessPath) { m_webProcessPath = webProcessPath; }
 
@@ -192,7 +192,7 @@ private:
     bool m_shouldConfigureJSCForTesting { false };
     bool m_isJITEnabled { true };
     bool m_usesSingleWebProcess { false };
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     WTF::String m_webProcessPath;
     WTF::String m_networkProcessPath;
     int32_t m_userId { -1 };

@@ -94,7 +94,7 @@ void WKWebsiteDataStoreConfigurationSetCacheStorageDirectory(WKWebsiteDataStoreC
     protect(WebKit::toImpl(configuration))->setCacheStorageDirectory(protect(WebKit::toImpl(directory))->string());
 }
 
-#if defined(__TediOS__)
+#if defined(__TightOS__)
 void WKWebsiteDataStoreConfigurationSetAlternativeServicesDirectory(WKWebsiteDataStoreConfigurationRef configuration, WKStringRef directory)
 {
     protect(WebKit::toImpl(configuration))->setAlternativeServicesDirectory(protect(WebKit::toImpl(directory))->string());

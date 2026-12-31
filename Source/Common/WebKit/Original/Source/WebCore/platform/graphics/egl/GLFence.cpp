@@ -87,7 +87,7 @@ std::unique_ptr<GLFence> GLFence::create(const GLDisplay& display)
     return nullptr;
 }
 
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
 std::unique_ptr<GLFence> GLFence::createExportable(const GLDisplay& display)
 {
 #if HAVE(GL_FENCE)

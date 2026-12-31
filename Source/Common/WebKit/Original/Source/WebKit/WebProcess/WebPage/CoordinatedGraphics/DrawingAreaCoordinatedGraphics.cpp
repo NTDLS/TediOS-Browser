@@ -49,8 +49,8 @@
 
 #if PLATFORM(PLAYSTATION)
 #include "LayerTreeHostPlayStation.h"
-#elif PLATFORM(TEDIOS)
-#include "LayerTreeHostTediOS.h"
+#elif PLATFORM(TIGHTOS)
+#include "LayerTreeHostTightOS.h"
 #endif
 
 #if USE(GLIB_EVENT_LOOP)

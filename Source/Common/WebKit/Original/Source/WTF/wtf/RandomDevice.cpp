@@ -51,7 +51,7 @@
 
 namespace WTF {
 
-#if !OS(DARWIN) && !OS(FUCHSIA) && OS(UNIX) && !OS(TEDIOS)
+#if !OS(DARWIN) && !OS(FUCHSIA) && OS(UNIX) && !OS(TIGHTOS)
 NEVER_INLINE NO_RETURN_DUE_TO_CRASH static void crashUnableToOpenURandom()
 {
     CRASH();
@@ -63,7 +63,7 @@ NEVER_INLINE NO_RETURN_DUE_TO_CRASH static void crashUnableToReadFromURandom()
 }
 #endif
 
-#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TEDIOS)
+#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TIGHTOS)
 RandomDevice::RandomDevice()
 {
     int ret = 0;
@@ -76,14 +76,14 @@ RandomDevice::RandomDevice()
 }
 #endif
 
-#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TEDIOS)
+#if !OS(DARWIN) && !OS(FUCHSIA) && !OS(WINDOWS) && !OS(TIGHTOS)
 RandomDevice::~RandomDevice()
 {
     close(m_fd);
 }
 #endif
 
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
 // Nothing to open.
 RandomDevice::RandomDevice() = default;
 RandomDevice::~RandomDevice() = default;
@@ -97,8 +97,8 @@ void RandomDevice::cryptographicallyRandomValues(std::span<uint8_t> buffer)
     RELEASE_ASSERT(!CCRandomGenerateBytes(buffer.data(), buffer.size()));
 #elif OS(FUCHSIA)
     zx_cprng_draw(buffer.data(), buffer.size());
-#elif OS(TEDIOS)
-    // TediOS has no /dev/urandom, getentropy() gives at most 256 bytes at once.
+#elif OS(TIGHTOS)
+    // TightOS has no /dev/urandom, getentropy() gives at most 256 bytes at once.
     for (size_t done = 0; done < buffer.size(); done += 256) {
         auto part = buffer.subspan(done, std::min<size_t>(256, buffer.size() - done));
         RELEASE_ASSERT(!getentropy(part.data(), part.size()));

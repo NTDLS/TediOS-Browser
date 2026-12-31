@@ -615,7 +615,7 @@ FastMallocStatistics fastMallocStatistics()
     area_info info;
     while (get_next_area_info(B_CURRENT_TEAM, &cookie, &info) == B_OK)
         statistics.committedVMBytes += info.ram_size;
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     statistics.committedVMBytes = 0; // Not known.
 #elif HAVE(RESOURCE_H)
     struct rusage resourceUsage;

@@ -1,1 +1,1 @@
-#include "../../../../../Original/Source/WebKit/UIProcess/API/C/tedios/WKView.h"
+#include "../../../../../Original/Source/WebKit/UIProcess/API/C/tightos/WKView.h"

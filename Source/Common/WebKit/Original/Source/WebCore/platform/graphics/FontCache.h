@@ -292,7 +292,7 @@ private:
     mutable sk_sp<SkFontMgr> m_fontManager;
     SkiaHarfBuzzFontCache m_harfBuzzFontCache;
 #if !OS(ANDROID) && !PLATFORM(WIN)
-#if !OS(TEDIOS)
+#if !OS(TIGHTOS)
     SkiaSystemFallbackFontCache m_skiaSystemFallbackFontCache;
 #endif
 #endif

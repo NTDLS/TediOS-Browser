@@ -24,7 +24,7 @@
  */
 
 #include "config.h"
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
 #include <GLES3/gl3.h>
 #endif
 #include "CoordinatedPlatformLayerBufferExternalOES.h"

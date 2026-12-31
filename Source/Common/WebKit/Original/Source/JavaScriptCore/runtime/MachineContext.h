@@ -138,7 +138,7 @@ inline T stackPointer(const PlatformRegisters& regs)
 template<typename T>
 inline T stackPointer(const PlatformRegisters& regs)
 {
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     return std::bit_cast<T>(reinterpret_cast<void*>(regs.general[7])); // rsp
 #else
     return std::bit_cast<T>(regs.stackPointer);

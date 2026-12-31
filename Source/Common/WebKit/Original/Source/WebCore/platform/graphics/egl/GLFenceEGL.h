@@ -31,7 +31,7 @@ namespace WebCore {
 class GLFenceEGL final : public GLFence {
 public:
     static std::unique_ptr<GLFence> create(const GLDisplay&);
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     static std::unique_ptr<GLFence> createExportable(const GLDisplay&);
     static std::unique_ptr<GLFence> importFD(const GLDisplay&, WTF::UnixFileDescriptor&&);
 #endif
@@ -41,13 +41,13 @@ public:
 private:
     void clientWait() override;
     void serverWait() override;
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     WTF::UnixFileDescriptor exportFD() override;
 #endif
 
     ThreadSafeWeakPtr<GLDisplay> m_display;
     EGLSync m_sync { nullptr };
-#if OS(UNIX) && !OS(TEDIOS)
+#if OS(UNIX) && !OS(TIGHTOS)
     bool m_isExportable { false };
 #endif
 };

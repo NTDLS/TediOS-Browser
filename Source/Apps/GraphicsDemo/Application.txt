@@ -2,7 +2,7 @@
 link-option --gc-sections
 link-option -s
 
-# Like the libraries of TediOS that it uses.
+# Like the libraries of TightOS that it uses.
 cpp-option -fno-rtti
 cpp-option -std=c++23
 option -fno-exceptions

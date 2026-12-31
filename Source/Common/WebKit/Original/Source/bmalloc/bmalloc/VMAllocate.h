@@ -319,7 +319,7 @@ inline void vmZeroAndPurge(void* p, size_t vmSize, VMTag usage)
 inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
 {
     vmValidatePhysical(p, vmSize);
-#if defined(__TediOS__)
+#if defined(__TightOS__)
     void* result = mmap(p, vmSize, PROT_NONE, MAP_FIXED | MAP_PRIVATE | MAP_ANON, -1, 0);
     RELEASE_BASSERT(result == p);
 #elif BOS(DARWIN)
@@ -337,7 +337,7 @@ inline void vmDeallocatePhysicalPages(void* p, size_t vmSize)
 inline void vmAllocatePhysicalPages(void* p, size_t vmSize)
 {
     vmValidatePhysical(p, vmSize);
-#if defined(__TediOS__)
+#if defined(__TightOS__)
     SYSCALL(mprotect(p, vmSize, PROT_READ | PROT_WRITE));
 #elif BOS(DARWIN)
     BUNUSED_PARAM(p);

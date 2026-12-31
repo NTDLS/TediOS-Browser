@@ -4,7 +4,7 @@ archive
 uses LibStdCxx
 uses Newlib
 
-# The data of the languages, which ICU reads from System\Icu of the disk that TediOS started from.
+# The data of the languages, which ICU reads from System\Icu of the disk that TightOS started from.
 copy Original\data\in\icudt79l.dat System\Icu
 
 user-include Original\common

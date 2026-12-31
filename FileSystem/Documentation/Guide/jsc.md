@@ -1,7 +1,7 @@
 # jsc
 
 The shell of [JavaScriptCore](../Libraries/JavaScriptCore.md), the JavaScript of WebKit. It runs files of JavaScript in a console, or what follows `-e`.
-It comes with the repository TediOS-Browser.
+It comes with the repository TightOS-Browser.
 
 ```
 jsc script.js

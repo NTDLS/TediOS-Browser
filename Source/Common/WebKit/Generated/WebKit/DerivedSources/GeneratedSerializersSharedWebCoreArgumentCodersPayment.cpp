@@ -48,8 +48,8 @@
 #if PLATFORM(GTK)
 #include "ArgumentCodersGtk.h"
 #endif
-#if OS(TEDIOS)
-#include "ArgumentCodersTediOS.h"
+#if OS(TIGHTOS)
+#include "ArgumentCodersTightOS.h"
 #endif
 #if USE(UNIX_DOMAIN_SOCKETS)
 #include "ArgumentCodersUnix.h"
@@ -1765,8 +1765,8 @@
 #include <wtf/URL.h>
 #include <wtf/UUID.h>
 #include <wtf/WallTime.h>
-#if OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#if OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #endif
 #include <wtf/text/AtomString.h>
 #include <wtf/text/CString.h>

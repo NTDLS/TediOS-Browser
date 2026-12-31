@@ -86,8 +86,8 @@
 #endif
 #endif // OS(DARWIN)
 
-#if OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#if OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #endif
 
 #if USE(GLIB)
@@ -327,17 +327,17 @@ public:
         }
         operator bool() const { return !!handle; }
         HANDLE handle { 0 };
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
         explicit Identifier(Handle&& handle)
             : Identifier(handle.take())
         {
         }
-        explicit Identifier(TediOSHandle&& handle)
+        explicit Identifier(TightOSHandle&& handle)
             : handle(WTF::move(handle))
         {
         }
         operator bool() const { return !!handle; }
-        TediOSHandle handle;
+        TightOSHandle handle;
 #elif OS(DARWIN)
         explicit Identifier(Handle&& handle)
             : Identifier(handle.leakSendRight())
@@ -859,11 +859,11 @@ private:
     std::unique_ptr<Encoder> m_pendingWriteEncoder;
     EventListener m_writeListener;
     HANDLE m_connectionPipe { INVALID_HANDLE_VALUE };
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     // Called on the connection queue.
-    void receivedMessage(std::span<const uint8_t>, Vector<TediOSHandle>&&);
+    void receivedMessage(std::span<const uint8_t>, Vector<TightOSHandle>&&);
 
-    TediOSHandle m_channel;
+    TightOSHandle m_channel;
 #endif
 
 #if ENABLE(IPC_TESTING_API)

@@ -188,7 +188,7 @@ bool WebView::OnMouseWheel(const MOUSEEVENT *pMouse)
 	{
 		return false;
 	}
-	//Negative steps of TediOS are away from the user, which is up: positive for WebKit.
+	//Negative steps of TightOS are away from the user, which is up: positive for WebKit.
 	const float fSteps = (float)-pMouse->iWheel;
 	const bool bAcross = (pMouse->uModifiers & KEYMOD_SHIFT) != 0;
 	Engine::Wheel(pMouse->iX, pMouse->iY, pMouse->iX, pMouse->iY, bAcross ? fSteps : 0, bAcross ? 0 : fSteps, Modifiers(pMouse->uModifiers & ~KEYMOD_SHIFT));

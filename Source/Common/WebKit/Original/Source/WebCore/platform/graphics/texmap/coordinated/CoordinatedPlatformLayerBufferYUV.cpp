@@ -24,10 +24,10 @@
  */
 
 #include "config.h"
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
 #include <GLES3/gl3.h>
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
 #include <GLES3/gl3.h>
 // Of GL_EXT_texture_norm16.
 #define GL_R16 0x822A

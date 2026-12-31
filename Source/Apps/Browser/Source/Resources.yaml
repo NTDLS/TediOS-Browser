@@ -3,7 +3,7 @@ version:
   name: "Browser"
   publisher: "NetworkDLS"
   description: "Basic web browser, supporting HTTP, and a limited set of HTML."
-  url: "https://github.com/NTDLS/TediOS-Browser"
+  url: "https://github.com/NTDLS/TightOS-Browser"
 icon: [Icons/Browser_16.png, Icons/Browser_32.png]
 images:
   Refresh: Icons/Refresh_16.png

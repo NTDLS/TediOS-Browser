@@ -90,8 +90,8 @@ void ArgumentCoder<IPC::ConnectionHandle>::encode(Encoder& encoder, IPC::Connect
 #if OS(WINDOWS)
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, Win32Handle>);
 #endif
-#if OS(TEDIOS)
-    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, TediOSHandle>);
+#if OS(TIGHTOS)
+    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, TightOSHandle>);
 #endif
 #if OS(DARWIN)
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, MachSendRight>);
@@ -103,8 +103,8 @@ void ArgumentCoder<IPC::ConnectionHandle>::encode(Encoder& encoder, IPC::Connect
 #if OS(WINDOWS)
         Win32Handle m_handle;
 #endif
-#if OS(TEDIOS)
-        TediOSHandle m_handle;
+#if OS(TIGHTOS)
+        TightOSHandle m_handle;
 #endif
 #if OS(DARWIN)
         MachSendRight m_handle;
@@ -118,7 +118,7 @@ void ArgumentCoder<IPC::ConnectionHandle>::encode(Encoder& encoder, IPC::Connect
 #if OS(WINDOWS)
         , offsetof(IPC::ConnectionHandle, m_handle)
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
         , offsetof(IPC::ConnectionHandle, m_handle)
 #endif
 #if OS(DARWIN)
@@ -132,7 +132,7 @@ void ArgumentCoder<IPC::ConnectionHandle>::encode(Encoder& encoder, IPC::Connect
 #if OS(WINDOWS)
     encoder << WTF::move(instance.m_handle);
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     encoder << WTF::move(instance.m_handle);
 #endif
 #if OS(DARWIN)
@@ -148,8 +148,8 @@ std::optional<IPC::ConnectionHandle> ArgumentCoder<IPC::ConnectionHandle>::decod
 #if OS(WINDOWS)
     auto m_handle = decoder.decode<Win32Handle>();
 #endif
-#if OS(TEDIOS)
-    auto m_handle = decoder.decode<TediOSHandle>();
+#if OS(TIGHTOS)
+    auto m_handle = decoder.decode<TightOSHandle>();
 #endif
 #if OS(DARWIN)
     auto m_handle = decoder.decode<MachSendRight>();
@@ -164,7 +164,7 @@ std::optional<IPC::ConnectionHandle> ArgumentCoder<IPC::ConnectionHandle>::decod
 #if OS(WINDOWS)
             WTF::move(*m_handle),
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
             WTF::move(*m_handle),
 #endif
 #if OS(DARWIN)
@@ -221,8 +221,8 @@ void ArgumentCoder<IPC::Semaphore>::encode(Encoder& encoder, const IPC::Semaphor
 #if OS(WINDOWS)
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.win32Handle())>, Win32Handle>);
 #endif
-#if OS(TEDIOS)
-    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.takeSendEnd())>, TediOSHandle>);
+#if OS(TIGHTOS)
+    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.takeSendEnd())>, TightOSHandle>);
 #endif
 #if USE(UNIX_DOMAIN_SOCKETS)
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.duplicateDescriptor())>, UnixFileDescriptor>);
@@ -234,7 +234,7 @@ void ArgumentCoder<IPC::Semaphore>::encode(Encoder& encoder, const IPC::Semaphor
 #if OS(WINDOWS)
     encoder << instance.win32Handle();
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     encoder << instance.takeSendEnd();
 #endif
 #if USE(UNIX_DOMAIN_SOCKETS)
@@ -250,8 +250,8 @@ std::optional<IPC::Semaphore> ArgumentCoder<IPC::Semaphore>::decode(Decoder& dec
 #if OS(WINDOWS)
     auto win32Handle = decoder.decode<Win32Handle>();
 #endif
-#if OS(TEDIOS)
-    auto takeSendEnd = decoder.decode<TediOSHandle>();
+#if OS(TIGHTOS)
+    auto takeSendEnd = decoder.decode<TightOSHandle>();
 #endif
 #if USE(UNIX_DOMAIN_SOCKETS)
     auto duplicateDescriptor = decoder.decode<UnixFileDescriptor>();
@@ -266,7 +266,7 @@ std::optional<IPC::Semaphore> ArgumentCoder<IPC::Semaphore>::decode(Decoder& dec
 #if OS(WINDOWS)
             WTF::move(*win32Handle),
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
             WTF::move(*takeSendEnd),
 #endif
 #if USE(UNIX_DOMAIN_SOCKETS)
@@ -6719,8 +6719,8 @@ void ArgumentCoder<WebCore::SharedMemoryHandle>::encode(Encoder& encoder, WebCor
 #if OS(WINDOWS)
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, Win32Handle>);
 #endif
-#if OS(TEDIOS)
-    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, TediOSHandle>);
+#if OS(TIGHTOS)
+    static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_handle)>, TightOSHandle>);
 #endif
     static_assert(std::is_same_v<std::remove_cvref_t<decltype(instance.m_size)>, uint64_t>);
     struct ShouldBeSameSizeAsSharedMemoryHandle : public VirtualTableAndRefCountOverhead<std::is_polymorphic_v<WebCore::SharedMemoryHandle>, false> {
@@ -6733,8 +6733,8 @@ void ArgumentCoder<WebCore::SharedMemoryHandle>::encode(Encoder& encoder, WebCor
 #if OS(WINDOWS)
         Win32Handle m_handle;
 #endif
-#if OS(TEDIOS)
-        TediOSHandle m_handle;
+#if OS(TIGHTOS)
+        TightOSHandle m_handle;
 #endif
         uint64_t m_size;
     };
@@ -6749,7 +6749,7 @@ void ArgumentCoder<WebCore::SharedMemoryHandle>::encode(Encoder& encoder, WebCor
 #if OS(WINDOWS)
         , offsetof(WebCore::SharedMemoryHandle, m_handle)
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
         , offsetof(WebCore::SharedMemoryHandle, m_handle)
 #endif
         , offsetof(WebCore::SharedMemoryHandle, m_size)
@@ -6764,7 +6764,7 @@ void ArgumentCoder<WebCore::SharedMemoryHandle>::encode(Encoder& encoder, WebCor
 #if OS(WINDOWS)
     encoder << WTF::move(instance.m_handle);
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     encoder << WTF::move(instance.m_handle);
 #endif
     encoder << WTF::move(instance.m_size);
@@ -6808,8 +6808,8 @@ std::optional<WebCore::SharedMemoryHandle> ArgumentCoder<WebCore::SharedMemoryHa
         return std::nullopt;
     }
 #endif
-#if OS(TEDIOS)
-    auto m_handle = decoder.decode<TediOSHandle>();
+#if OS(TIGHTOS)
+    auto m_handle = decoder.decode<TightOSHandle>();
     if (!decoder.isValid()) [[unlikely]]
         return std::nullopt;
 
@@ -6834,7 +6834,7 @@ std::optional<WebCore::SharedMemoryHandle> ArgumentCoder<WebCore::SharedMemoryHa
 #if OS(WINDOWS)
             WTF::move(*m_handle),
 #endif
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
             WTF::move(*m_handle),
 #endif
             WTF::move(*m_size)

@@ -85,7 +85,7 @@ public:
 #if ENABLE(WPE_PLATFORM)
     explicit NativeWebMouseEvent(WPEEvent*);
 #endif
-#elif PLATFORM(TEDIOS)
+#elif PLATFORM(TIGHTOS)
     explicit NativeWebMouseEvent(WebMouseEvent&& event)
         : WebMouseEvent(WTF::move(event))
     {

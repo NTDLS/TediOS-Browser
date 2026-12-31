@@ -39,8 +39,8 @@
 #include <wtf/win/Win32Handle.h>
 #endif
 
-#if OS(TEDIOS)
-#include <wtf/tedios/TediOSHandle.h>
+#if OS(TIGHTOS)
+#include <wtf/tightos/TightOSHandle.h>
 #endif
 
 namespace IPC {
@@ -66,12 +66,12 @@ public:
     { }
     explicit operator bool() const { return !!m_handle; }
     [[nodiscard]] HANDLE leak() { return m_handle.leak(); }
-#elif OS(TEDIOS)
-    ConnectionHandle(TediOSHandle&& inHandle)
+#elif OS(TIGHTOS)
+    ConnectionHandle(TightOSHandle&& inHandle)
         : m_handle(WTF::move(inHandle))
     { }
     explicit operator bool() const { return !!m_handle; }
-    [[nodiscard]] TediOSHandle take() { return WTF::move(m_handle); }
+    [[nodiscard]] TightOSHandle take() { return WTF::move(m_handle); }
 #elif OS(DARWIN)
     ConnectionHandle(MachSendRight&& sendRight)
         : m_handle(WTF::move(sendRight))
@@ -87,8 +87,8 @@ private:
     UnixFileDescriptor m_handle;
 #elif OS(WINDOWS)
     Win32Handle m_handle;
-#elif OS(TEDIOS)
-    TediOSHandle m_handle;
+#elif OS(TIGHTOS)
+    TightOSHandle m_handle;
 #elif OS(DARWIN)
     MachSendRight m_handle;
 #endif

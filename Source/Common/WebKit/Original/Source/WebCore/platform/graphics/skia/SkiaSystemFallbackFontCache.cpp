@@ -26,7 +26,7 @@
 #include "config.h"
 #include "SkiaSystemFallbackFontCache.h"
 
-#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TEDIOS)
+#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TIGHTOS)
 #include "FontCache.h"
 #include <fontconfig/fontconfig.h>
 #include <wtf/FileSystem.h>
@@ -222,4 +222,4 @@ void SkiaSystemFallbackFontCache::clear()
 
 } // namepsace WebCore
 
-#endif // USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TEDIOS)
+#endif // USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TIGHTOS)

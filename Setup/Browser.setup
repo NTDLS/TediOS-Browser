@@ -12,7 +12,7 @@ files:
   # The data of the languages, where ICU looks for it.
   - from: ..\FileSystem\System\Icu\icudt79l.dat
     to: \System\Icu
-  # With the guides of TediOS, so that the links between them work.
+  # With the guides of TightOS, so that the links between them work.
   - from: ..\FileSystem\Documentation
     to: \Documentation
 

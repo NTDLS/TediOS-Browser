@@ -99,7 +99,7 @@ struct ProcessLaunchOptions {
 #endif
 #endif
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     String processPath { };
     int32_t userId { -1 };
 #endif

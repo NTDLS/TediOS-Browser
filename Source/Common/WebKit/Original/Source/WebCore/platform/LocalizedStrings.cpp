@@ -82,7 +82,7 @@ String formatLocalizedString(const char* format, ...)
     GUniquePtr<gchar> result(g_strdup_vprintf(format, arguments));
     va_end(arguments);
     return String::fromUTF8(result.get());
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     //The strings are the English ones themselves, so only what they stand for is filled in.
     char result[256];
     va_list arguments;

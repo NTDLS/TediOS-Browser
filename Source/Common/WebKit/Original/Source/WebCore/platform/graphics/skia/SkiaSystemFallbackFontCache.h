@@ -25,7 +25,7 @@
 
 #pragma once
 
-#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TEDIOS)
+#if USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TIGHTOS)
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkFontStyle.h>
 #include <skia/core/SkTypeface.h>
@@ -51,4 +51,4 @@ private:
 
 } // namespace WebCore
 
-#endif // USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TEDIOS)
+#endif // USE(SKIA) && !OS(ANDROID) && !PLATFORM(WIN) && !OS(TIGHTOS)

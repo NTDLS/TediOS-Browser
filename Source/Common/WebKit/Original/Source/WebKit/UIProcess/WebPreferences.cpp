@@ -259,7 +259,7 @@ void WebPreferences::registerDefaultUInt32ValueForKey(const String& key, uint32_
         m_store.setUInt32ValueForKey(key, userValue);
 }
 
-#if !PLATFORM(COCOA) && !PLATFORM(GTK) && !PLATFORM(WPE) && !(PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if !PLATFORM(COCOA) && !PLATFORM(GTK) && !PLATFORM(WPE) && !(PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
 void WebPreferences::platformInitializeStore()
 {
     notImplemented();

@@ -52,8 +52,8 @@
 #if USE(UNIX_DOMAIN_SOCKETS)
 #include "ArgumentCodersUnix.h"
 #endif
-#if OS(TEDIOS)
-#include "ArgumentCodersTediOS.h"
+#if OS(TIGHTOS)
+#include "ArgumentCodersTightOS.h"
 #endif
 
 namespace IPC {

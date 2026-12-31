@@ -1063,7 +1063,7 @@ static URL currentWorkingDirectory()
     if (!getcwd(buffer.mutableSpan().data(), PATH_MAX))
         return { };
     String directoryString = String::fromUTF8(buffer.span().data());
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     directoryString = makeStringByReplacingAll(directoryString, '\\', '/');
 #endif
 #endif
@@ -1085,7 +1085,7 @@ static bool NODELETE isAbsolutePath(StringView path)
 #if OS(WINDOWS)
     // Just look for local drives like C:\.
     return path.length() > 2 && isASCIIAlpha(path[0]) && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     // Drive letters, and both slashes.
     if (path.length() > 1 && isASCIIAlpha(path[0]) && path[1] == ':')
         return true;
@@ -1097,7 +1097,7 @@ static bool NODELETE isAbsolutePath(StringView path)
 
 static bool isDottedRelativePath(StringView path)
 {
-#if OS(WINDOWS) || OS(TEDIOS)
+#if OS(WINDOWS) || OS(TIGHTOS)
     auto length = path.length();
     if (length < 2 || path[0] != '.')
         return false;

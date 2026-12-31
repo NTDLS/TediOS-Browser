@@ -360,7 +360,7 @@ void NetworkProcessProxy::getNetworkProcessConnection(WebProcessProxy& webProces
             return reply({ });
         }
 
-#if USE(UNIX_DOMAIN_SOCKETS) || OS(WINDOWS) || OS(TEDIOS)
+#if USE(UNIX_DOMAIN_SOCKETS) || OS(WINDOWS) || OS(TIGHTOS)
         reply(NetworkProcessConnectionInfo { WTF::move(*identifier), cookieAcceptPolicy });
 #elif OS(DARWIN)
         Ref connection = protectedThis->connection();

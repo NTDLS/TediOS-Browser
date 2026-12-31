@@ -540,7 +540,7 @@ public:
     void notifyPreferencesChanged(const String& domain, const String& key, const std::optional<String>& encodedValue);
 #endif
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     const String& webProcessPath() const LIFETIME_BOUND { return m_resolvedPaths.webProcessPath; }
     const String& networkProcessPath() const LIFETIME_BOUND { return m_resolvedPaths.networkProcessPath; }
     int32_t userId() const { return m_userId; }
@@ -915,7 +915,7 @@ private:
         String injectedBundlePath;
         String uiProcessBundleResourcePath;
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
         String webProcessPath;
         String networkProcessPath;
 #endif
@@ -971,7 +971,7 @@ private:
     WebProcessWithMediaStreamingCounter m_webProcessWithMediaStreamingCounter;
     bool m_mediaStreamingActivity { false };
 
-#if (PLATFORM(PLAYSTATION) || PLATFORM(TEDIOS))
+#if (PLATFORM(PLAYSTATION) || PLATFORM(TIGHTOS))
     int32_t m_userId { -1 };
 #endif
 

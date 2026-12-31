@@ -87,7 +87,7 @@ public:
     NativeWebKeyboardEvent(WPEEvent*, const String&, bool isAutoRepeat);
     NativeWebKeyboardEvent(const String&, std::optional<Vector<WebCore::CompositionUnderline>>&&, std::optional<EditingRange>&&);
 #endif
-#elif PLATFORM(TEDIOS)
+#elif PLATFORM(TIGHTOS)
     explicit NativeWebKeyboardEvent(WebKeyboardEvent&& event)
         : WebKeyboardEvent(WTF::move(event))
     {

@@ -448,8 +448,8 @@ inline WKStorageBlockingPolicy toAPI(WebCore::StorageBlockingPolicy policy)
 #include "WKAPICastPlayStation.h"
 #endif
 
-#if defined(__TediOS__)
-#include "WKAPICastTediOS.h"
+#if defined(__TightOS__)
+#include "WKAPICastTightOS.h"
 #endif
 
 #endif // WKAPICast_h

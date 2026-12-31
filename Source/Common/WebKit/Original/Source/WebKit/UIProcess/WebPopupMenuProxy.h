@@ -71,7 +71,7 @@ public:
     virtual void showPopupMenu(const WebCore::IntRect& rect, WebCore::TextDirection, double pageScaleFactor, const Vector<WebPopupItem>& items, const PlatformPopupMenuData&, int32_t selectedIndex) = 0;
     virtual void hidePopupMenu() = 0;
     virtual void cancelTracking() { }
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
     // What the user chose in the list that the application displays, -1 for nothing.
     virtual void select(int32_t) { }
 #endif

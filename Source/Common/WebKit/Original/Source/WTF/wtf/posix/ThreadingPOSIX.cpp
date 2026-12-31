@@ -95,7 +95,7 @@
 #define SA_RESTART 0
 #endif
 
-#if OS(TEDIOS)
+#if OS(TIGHTOS)
 #include <pthread_np.h>
 #endif
 
@@ -103,7 +103,7 @@ namespace WTF {
 
 Thread::~Thread() = default;
 
-#if !OS(DARWIN) && !OS(TEDIOS)
+#if !OS(DARWIN) && !OS(TIGHTOS)
 class Semaphore final {
     WTF_MAKE_NONCOPYABLE(Semaphore);
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(Semaphore);
@@ -136,7 +136,7 @@ static LazyNeverDestroyed<Semaphore> globalSemaphoreForSuspendResume;
 
 static std::atomic<Thread*> targetThread { nullptr };
 
-#if !OS(TEDIOS)
+#if !OS(TIGHTOS)
 void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
 {
     // Touching a global variable atomic types from signal handlers is allowed.
@@ -195,7 +195,7 @@ void Thread::signalHandlerSuspendResume(int, siginfo_t*, void* ucontext)
     globalSemaphoreForSuspendResume->post();
 }
 
-#endif // !OS(TEDIOS)
+#endif // !OS(TIGHTOS)
 #endif // !OS(DARWIN)
 
 void Thread::initializePlatformThreading()
@@ -212,7 +212,7 @@ WTF_ALLOW_UNSAFE_BUFFER_USAGE_END
     }
     g_wtfConfig.isThreadSuspendResumeSignalConfigured = true;
 
-#if !OS(DARWIN) && !OS(TEDIOS)
+#if !OS(DARWIN) && !OS(TIGHTOS)
     globalSemaphoreForSuspendResume.construct(0);
 
     // Signal handlers are process global configuration.
@@ -586,7 +586,7 @@ auto Thread::suspend(const ThreadSuspendLocker&) -> Expected<void, PlatformSuspe
     if (result != KERN_SUCCESS)
         return makeUnexpected(result);
     return { };
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     int result = pthread_suspend_np(m_handle);
     if (result)
         return makeUnexpected(result);
@@ -618,7 +618,7 @@ void Thread::resume(const ThreadSuspendLocker&)
 {
 #if OS(DARWIN)
     thread_resume(m_platformThread);
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     pthread_resume_np(m_handle);
     --m_suspendCount;
 #else
@@ -684,7 +684,7 @@ size_t Thread::getRegisters(const ThreadSuspendLocker&, PlatformRegisters& regis
         CRASH_WITH_INFO(result, KERN_SUCCESS);
     }
     return metadata.userCount * sizeof(uintptr_t);
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     static_assert(sizeof(PlatformRegisters) == sizeof(struct pthread_registers_np));
     int result = pthread_getregisters_np(m_handle, std::bit_cast<struct pthread_registers_np*>(&registers));
     RELEASE_ASSERT(!result);

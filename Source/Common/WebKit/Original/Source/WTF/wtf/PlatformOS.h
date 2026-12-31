@@ -132,9 +132,9 @@
 #endif
 
 
-/* OS(TEDIOS) - TediOS, with the C library Newlib */
-#if defined(__TediOS__)
-#define WTF_OS_TEDIOS 1
+/* OS(TIGHTOS) - TightOS, with the C library Newlib */
+#if defined(__TightOS__)
+#define WTF_OS_TIGHTOS 1
 #endif
 
 /* OS(UNIX) - Any Unix-like system */
@@ -148,7 +148,7 @@
     || OS(NETBSD)           \
     || OS(OPENBSD)          \
     || defined(unix)        \
-    || defined(__TediOS__)  \
+    || defined(__TightOS__)  \
     || defined(__unix)      \
     || defined(__unix__)
 #define WTF_OS_UNIX 1

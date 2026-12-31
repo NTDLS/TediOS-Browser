@@ -4,4 +4,4 @@ version:
   name: "GraphicsTest"
   publisher: "NetworkDLS"
   description: "Draws with the graphics libraries, for testing."
-  url: "https://github.com/NTDLS/TediOS-Browser"
+  url: "https://github.com/NTDLS/TightOS-Browser"

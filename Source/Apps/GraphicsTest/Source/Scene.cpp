@@ -355,7 +355,7 @@ bool DrawScene(unsigned int *pPixels, const char *sFonts, float fTurn)
 	pCanvas->drawRRect(Card, Paint);
 
 	Paint.setColor(0xFF15385C);
-	DrawShaped(pCanvas, sFonts, "CascadiaCodeBold.ttf", "Skia on TediOS", 34, 40, 68, Paint);
+	DrawShaped(pCanvas, sFonts, "CascadiaCodeBold.ttf", "Skia on TightOS", 34, 40, 68, Paint);
 	Paint.setColor(0xFF303030);
 	DrawShaped(pCanvas, sFonts, "JetBrainsMono.ttf", "HarfBuzz: != -> => <= === ++", 20, 40, 108, Paint);
 	DrawShaped(pCanvas, sFonts, "DejaVuSansMono.ttf", "\xC3\x86\xC3\x9F\xC3\xA9 \xCE\xB1\xCE\xB2\xCE\xB3 \xD0\x96\xD0\xB4", 20, 40, 140, Paint);

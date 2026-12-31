@@ -3,7 +3,7 @@
 Displays web pages over HTTP and HTTPS, and `html` files from the disk, with WebKit, the engine of Safari: HTML, CSS and JavaScript. Type an
 address, or words to search for.
 
-It does not come with TediOS: `Browser-Setup.bxe` installs it, see [Building](Building.md#setups-of-other-repositories).
+It does not come with TightOS: `Browser-Setup.bxe` installs it, see [Building](Building.md#setups-of-other-repositories).
 
 WebKit runs pages and talks to servers in processes of their own, which are this application too: Task Manager shows several Browsers. If a
 page stops its process, the browser says so, and *Reload* starts a new one.

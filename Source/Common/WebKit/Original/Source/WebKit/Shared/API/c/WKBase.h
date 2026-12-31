@@ -41,8 +41,8 @@
 #elif defined(__SCE__)
 #include <WebKit/WKBasePlayStation.h>
 #endif
-#if defined(BUILDING_TEDIOS__)
-#include <WebKit/WKBaseTediOS.h>
+#if defined(BUILDING_TIGHTOS__)
+#include <WebKit/WKBaseTightOS.h>
 #endif
 
 /* WebKit2 shared types */

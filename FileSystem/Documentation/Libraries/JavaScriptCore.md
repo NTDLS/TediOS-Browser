@@ -15,4 +15,4 @@ Use its C API, `#include <JavaScriptCore/JavaScript.h>`. It is described in the 
 It runs JavaScript with an interpreter, there is no compiler to machine code and no WebAssembly. It does not know how much memory a process has used,
 so it collects garbage by how much it has allocated.
 
-What was changed for TediOS, and how to take over another version, is in `Source\Common\WebKit\README.txt`.
+What was changed for TightOS, and how to take over another version, is in `Source\Common\WebKit\README.txt`.

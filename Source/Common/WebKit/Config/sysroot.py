@@ -2,7 +2,7 @@
 
     python -I sysroot.py <the directory to make>
 
-The repositories of TediOS are those next to this one. TEDIOS_SYSTEM and GCC_HOME say where TediOS-System and the compiler are when
+The repositories of TightOS are those next to this one. TIGHTOS_SYSTEM and GCC_HOME say where TightOS-System and the compiler are when
 they are elsewhere.
 """
 import os
@@ -15,7 +15,7 @@ if len(sys.argv) != 2:
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(os.path.dirname(HERE))
 R = os.path.dirname(os.path.dirname(os.path.dirname(B)))
-S = os.path.join(os.environ.get('TEDIOS_SYSTEM', os.path.join(R, 'TediOS-System')), 'Source', 'Common')
+S = os.path.join(os.environ.get('TIGHTOS_SYSTEM', os.path.join(R, 'TightOS-System')), 'Source', 'Common')
 X = os.path.abspath(sys.argv[1])
 AR = os.path.join(os.environ.get('GCC_HOME', r'C:\tOSBuildTools\x86_64-elf-tools-windows'), 'bin', 'x86_64-elf-ar.exe')
 
@@ -39,7 +39,7 @@ headers(S + '/Libxml2/Original/include'); headers(S + '/Libxml2/Config/libxml', 
 headers(S + '/Libxslt/Original/libxslt', 'libxslt'); headers(S + '/Libxslt/Original/libexslt', 'libexslt')
 headers(S + '/Libxslt/Config')
 headers(S + '/Brotli/Original/include')
-headers(R + '/TediOS-Graphics/Source/Common/Mesa/Public')
+headers(R + '/TightOS-Graphics/Source/Common/Mesa/Public')
 headers(S + '/Woff2/Original/include')
 headers(S + '/FreeType/Original/include')
 headers(S + '/HarfBuzz/Original', 'harfbuzz')
@@ -60,7 +60,7 @@ for name in ('icudata icui18n icuuc ssl crypto curl xml2 xslt exslt z brotlidec 
     if not os.path.exists(X + '/lib/lib%s.a' % name):
         subprocess.run([AR, 'rcs', X + '/lib/lib%s.a' % name], check=True)
 
-# <API/...> of TediOS. The builder of TediOS adds Source\\Common\\Application for libraries of other repositories.
+# <API/...> of TightOS. The builder of TightOS adds Source\\Common\\Application for libraries of other repositories.
 for name in os.listdir(S + '/Application/API'):
     if name.endswith('.h'):
         write(X + '/include/API/' + name, '#include "%s/Application/API/%s"\n' % (S.replace('\\', '/'), name))

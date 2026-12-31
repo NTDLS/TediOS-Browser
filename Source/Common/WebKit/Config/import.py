@@ -22,7 +22,7 @@ COMMON = os.path.dirname(WEBKIT)
 GENERATED = os.path.join(WEBKIT, 'Generated')
 ORIGINAL = os.path.join(WEBKIT, 'Original')
 
-# Which targets of CMake each library of TediOS has, and what else it uses. In the order in which they need each other.
+# Which targets of CMake each library of TightOS has, and what else it uses. In the order in which they need each other.
 LIBRARIES = {
     'WTF': (['bmalloc', 'WTF'], []),
     'JavaScriptCore': (['LowLevelInterpreterLib', 'JavaScriptCore'], ['WTF']),
@@ -33,7 +33,7 @@ LIBRARIES = {
     'WebKit': (['WebKit'], ['WebCore', 'PAL', 'JavaScriptCore', 'WTF', 'Skia', 'OpenGL', 'FreeType', 'HarfBuzz', 'Libxml2', 'Curl', 'OpenSSL']),
 }
 FORWARDED = ['bmalloc', 'WTF', 'JavaScriptCore', 'PAL', 'Skia', 'WebCore', 'WebKit']
-# Headers of libraries of TediOS that have no user-include.
+# Headers of libraries of TightOS that have no user-include.
 SYSTEM_HEADERS = ['Zlib', 'SQLite', 'Psl\\Original']
 
 
@@ -148,8 +148,8 @@ def main(source, build):
             content = file.read()
         candidates = named[os.path.basename(path).lower()] + [other for other in files
             if os.path.basename(other) == os.path.basename(path) and 'DerivedSources' in other]
-        # Two ports can have the same text in a header: that of TediOS is the one.
-        for candidate in sorted(candidates, key=lambda path: 'tedios' not in path.lower()):
+        # Two ports can have the same text in a header: that of TightOS is the one.
+        for candidate in sorted(candidates, key=lambda path: 'tightos' not in path.lower()):
             with open(candidate, 'rb') as file:
                 if file.read() == content:
                     return candidate
@@ -176,7 +176,7 @@ def main(source, build):
     delete_others(GENERATED)
     delete_others(ORIGINAL)
 
-    def directory_of_tedios(path, library):
+    def directory_of_tightos(path, library):
         """An include directory of CMake as Library.txt names it, None if it is not needed."""
         path = os.path.abspath(path)
         if below(path, build) or norm(path) == norm(build):
@@ -199,7 +199,7 @@ def main(source, build):
         seen = []
         for target in sources_of + (['jsc'] if name == 'JavaScriptCore' else []):
             for path in includes[target]:
-                directory = directory_of_tedios(path, name)
+                directory = directory_of_tightos(path, name)
                 if directory and directory not in seen:
                     seen.append(directory)
         text += [''] + ['user-include ' + directory for directory in seen]
@@ -208,7 +208,7 @@ def main(source, build):
             text.append('')
             options = ''
             for define in defines[target]:
-                if define == '__TediOS__' or define == '__TediOS__=1':
+                if define == '__TightOS__' or define == '__TightOS__=1':
                     continue
                 if '"' in define:
                     text.append('define ' + define.replace('\\"', '"'))
@@ -223,10 +223,10 @@ def main(source, build):
     # LibStdCxx turns exceptions on for C++, and the options of a library come after its own.
     cpp_flags = ['-std=c++23', '-fno-rtti', '-fcoroutines', '-fno-exceptions']
     # The applications that use WebKit need the same settings for its headers.
-    both = ['user-option -D%s' % define for define in ('BUILDING_TEDIOS__=1', 'BUILDING_WEBKIT=1', 'BUILDING_WITH_CMAKE=1',
+    both = ['user-option -D%s' % define for define in ('BUILDING_TIGHTOS__=1', 'BUILDING_WEBKIT=1', 'BUILDING_WITH_CMAKE=1',
         'HAVE_CONFIG_H=1', 'PAS_BMALLOC=1', '_GNU_SOURCE')]
     both += ['user-option ' + option for option in flags + ['-DNDEBUG']] + ['user-cpp-option ' + option for option in cpp_flags]
-    system = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(COMMON))), 'TediOS-System', 'Source', 'Common')
+    system = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(COMMON))), 'TightOS-System', 'Source', 'Common')
 
     for name, (parts, uses) in LIBRARIES.items():
         header = ['# %s of WebKit. Made by ..\\WebKit\\Config\\import.py, see ..\\WebKit\\README.txt.' % ' and '.join(parts),

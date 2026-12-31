@@ -150,7 +150,7 @@ inline std::optional<EventSignalPair> createEventSignalPair()
     Semaphore event;
 #if PLATFORM(WIN)
     Semaphore signal(Win32Handle { event.m_semaphoreHandle });
-#elif OS(TEDIOS)
+#elif OS(TIGHTOS)
     Semaphore signal(event.takeSendEnd());
 #else
     Semaphore signal(event.m_fd.duplicate());

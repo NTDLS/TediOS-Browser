@@ -73,7 +73,7 @@ public:
     explicit NativeWebWheelEvent(WPEEvent*);
     NativeWebWheelEvent(WPEEvent*, WebWheelEvent::Phase);
 #endif
-#elif PLATFORM(TEDIOS)
+#elif PLATFORM(TIGHTOS)
     explicit NativeWebWheelEvent(WebWheelEvent&& event)
         : WebWheelEvent(WTF::move(event))
     {
