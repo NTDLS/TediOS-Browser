@@ -1,4 +1,4 @@
-# The web browser, with jsc and the demos of Skia. Build.bat makes it.
+# The web browser. Build.bat makes it.
 name: Browser
 version: 1.0
 publisher: NTDLS
@@ -12,7 +12,6 @@ files:
   # The data of the languages, where ICU looks for it.
   - from: ..\FileSystem\System\Icu\icudt79l.dat
     to: \System\Icu
-  - from: ..\FileSystem\Apps\*.bxe
   # With the guides of TediOS, so that the links between them work.
   - from: ..\FileSystem\Documentation
     to: \Documentation
@@ -24,6 +23,3 @@ shortcuts:
 associations:
   - extensions: [html, htm]
     application: Browser.bxe
-
-# For jsc in the shell.
-path: true
