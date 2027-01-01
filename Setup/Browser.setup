@@ -16,6 +16,9 @@ files:
   - from: ..\FileSystem\Documentation
     to: \Documentation
 
+# What the last page of the setup offers to start.
+run_after: Browser.bxe
+
 shortcuts:
   task_menu:
     - { name: Browser, application: Browser.bxe, pinned: true }
